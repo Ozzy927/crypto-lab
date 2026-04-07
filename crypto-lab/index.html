@@ -1,0 +1,3522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Lab — Founder-Level Curriculum</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #111318;
+      --surface2: #181c24;
+      --border: #1e2330;
+      --accent: #6c63ff;
+      --accent2: #00d4aa;
+      --accent3: #f7931a;
+      --text: #e8eaf0;
+      --muted: #7a8099;
+      --danger: #ff4d6d;
+      --warning: #fbbf24;
+      --success: #22d3a5;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.7;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ── Sidebar ── */
+    #sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+    .sidebar-logo p {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .sidebar-progress {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .progress-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar {
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 2px;
+      transition: width 0.4s ease;
+    }
+
+    .module-nav { padding: 12px 0; flex: 1; }
+
+    .nav-module {
+      margin-bottom: 2px;
+    }
+    .nav-module-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 20px;
+      cursor: pointer;
+      border-radius: 0;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .nav-module-header:hover { background: var(--surface2); }
+    .nav-module-header.active { background: rgba(108, 99, 255, 0.12); }
+
+    .module-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .module-num.unlocked { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.08); }
+    .module-num.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .module-num.done { background: var(--success); color: #000; border-color: var(--success); }
+
+    .nav-module-title { font-size: 13px; font-weight: 600; color: var(--text); }
+    .nav-module-title .subtitle { font-size: 11px; font-weight: 400; color: var(--muted); display: block; }
+
+    .nav-sections {
+      overflow: hidden;
+      max-height: 0;
+      transition: max-height 0.3s ease;
+    }
+    .nav-sections.open { max-height: 500px; }
+
+    .nav-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 20px 6px 54px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 0.15s, background 0.15s;
+      border-left: 2px solid transparent;
+    }
+    .nav-section:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .nav-section.active { color: var(--accent2); border-left-color: var(--accent2); background: rgba(0,212,170,0.05); }
+    .nav-section::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ── Main Content ── */
+    #main {
+      flex: 1;
+      overflow-y: auto;
+      max-width: 900px;
+    }
+
+    .page { display: none; padding: 48px 56px; }
+    .page.active { display: block; }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, rgba(108,99,255,0.15) 0%, rgba(0,212,170,0.08) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 48px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(247,147,26,0.12);
+      border: 1px solid rgba(247,147,26,0.3);
+      color: var(--accent3);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .hero h2 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 600px;
+      line-height: 1.7;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hero-stat .val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .hero-stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Sections ── */
+    .section {
+      margin-bottom: 52px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .section-header h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+    .section-header p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* ── Typography ── */
+    h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin: 28px 0 10px;
+    }
+
+    p { color: var(--text); margin-bottom: 14px; }
+
+    strong { color: #fff; font-weight: 600; }
+
+    em { color: var(--accent2); font-style: normal; font-weight: 500; }
+
+    /* ── Callout Boxes ── */
+    .callout {
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout-body { flex: 1; }
+    .callout-body strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .callout-body p { margin: 0; font-size: 14px; }
+
+    .callout.insight {
+      background: rgba(108,99,255,0.08);
+      border: 1px solid rgba(108,99,255,0.25);
+    }
+    .callout.analogy {
+      background: rgba(0,212,170,0.06);
+      border: 1px solid rgba(0,212,170,0.2);
+    }
+    .callout.warning {
+      background: rgba(251,191,36,0.06);
+      border: 1px solid rgba(251,191,36,0.2);
+    }
+    .callout.critical {
+      background: rgba(255,77,109,0.07);
+      border: 1px solid rgba(255,77,109,0.2);
+    }
+    .callout.founder {
+      background: rgba(247,147,26,0.07);
+      border: 1px solid rgba(247,147,26,0.25);
+    }
+
+    /* ── Cards / Grids ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: var(--accent); }
+    .card .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card .card-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Timeline ── */
+    .timeline { margin: 20px 0; }
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+      padding-bottom: 28px;
+      position: relative;
+    }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-line {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 32px;
+    }
+    .timeline-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .timeline-connector {
+      flex: 1;
+      width: 2px;
+      background: var(--border);
+      margin-top: 4px;
+    }
+    .timeline-content { flex: 1; padding-top: 4px; }
+    .timeline-content h5 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .timeline-content p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.6; }
+
+    /* ── Code / Formula Blocks ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #c9d1d9;
+      margin: 16px 0;
+      overflow-x: auto;
+      line-height: 1.8;
+    }
+    .code-block .comment { color: #8b949e; }
+    .code-block .keyword { color: #ff79c6; }
+    .code-block .value { color: var(--accent2); }
+    .code-block .label { color: var(--accent3); }
+
+    /* ── Comparison Table ── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    .compare-table th {
+      background: var(--surface2);
+      padding: 10px 14px;
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text);
+      vertical-align: top;
+    }
+    .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge.green { background: rgba(34,211,165,0.12); color: var(--success); }
+    .badge.yellow { background: rgba(251,191,36,0.12); color: var(--warning); }
+    .badge.red { background: rgba(255,77,109,0.12); color: var(--danger); }
+
+    /* ── Key Concept Highlight ── */
+    .concept-box {
+      background: var(--surface2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .concept-box .concept-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 8px;
+    }
+    .concept-box .concept-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .concept-box p { font-size: 14px; margin: 0; color: var(--muted); }
+
+    /* ── Diagram ── */
+    .diagram {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin: 20px 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .diagram-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0;
+      flex-wrap: wrap;
+    }
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-size: 12px;
+    }
+    .diagram-box.highlight {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(108,99,255,0.1);
+    }
+    .diagram-box.highlight2 {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      background: rgba(0,212,170,0.08);
+    }
+    .diagram-box.highlight3 {
+      border-color: var(--accent3);
+      color: var(--accent3);
+      background: rgba(247,147,26,0.08);
+    }
+    .diagram-arrow { color: var(--muted); font-size: 16px; }
+    .diagram-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 4px 0 12px;
+    }
+
+    /* ── Quiz / Checkpoint ── */
+    .checkpoint {
+      background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(0,212,170,0.06));
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 32px 0;
+    }
+    .checkpoint-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checkpoint ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checkpoint ul li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .checkpoint ul li::before {
+      content: '▸';
+      color: var(--accent2);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ── Module Nav Buttons ── */
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: #7c74ff; }
+    .btn:disabled, .btn.disabled { opacity: 0.3; pointer-events: none; }
+
+    /* ── Coming Soon ── */
+    .coming-soon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      text-align: center;
+      gap: 16px;
+    }
+    .coming-soon .icon { font-size: 48px; opacity: 0.3; }
+    .coming-soon h3 { font-size: 22px; font-weight: 700; color: var(--muted); }
+    .coming-soon p { color: var(--muted); font-size: 14px; max-width: 360px; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      #sidebar { width: 220px; min-width: 220px; }
+      .page { padding: 32px 28px; }
+      .hero { padding: 28px; }
+    }
+    @media (max-width: 650px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: relative; min-width: unset; }
+      .page { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <h1>⬡ Crypto Lab</h1>
+    <p>Founder-Level Curriculum</p>
+  </div>
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Progress</span>
+      <span id="progress-pct">1 / 7 modules</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:14%"></div></div>
+  </div>
+
+  <div class="module-nav">
+
+    <div class="nav-module">
+      <div class="nav-module-header active" onclick="showPage('page-m1'); toggleModule(this, 'm1')">
+        <div class="module-num active">1</div>
+        <div class="nav-module-title">Foundations <span class="subtitle">Money, Blockchains & Keys</span></div>
+      </div>
+      <div class="nav-sections open" id="m1">
+        <div class="nav-section active" onclick="scrollTo('s1-1')">What Is Money?</div>
+        <div class="nav-section" onclick="scrollTo('s1-2')">The Problem Crypto Solves</div>
+        <div class="nav-section" onclick="scrollTo('s1-3')">What Is a Blockchain?</div>
+        <div class="nav-section" onclick="scrollTo('s1-4')">Wallets, Keys & Transactions</div>
+        <div class="nav-section" onclick="scrollTo('s1-5')">Module Checkpoint</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m2'); toggleModule(this, 'm2')">
+        <div class="module-num unlocked">2</div>
+        <div class="nav-module-title">Bitcoin <span class="subtitle">The Original Protocol</span></div>
+      </div>
+      <div class="nav-sections" id="m2">
+        <div class="nav-section" onclick="showPage('page-m2'); scrollTo('s2-1')">Why Bitcoin Exists</div>
+        <div class="nav-section" onclick="showPage('page-m2'); scrollTo('s2-2')">How It Works Technically</div>
+        <div class="nav-section" onclick="showPage('page-m2'); scrollTo('s2-3')">Why It Has Value</div>
+        <div class="nav-section" onclick="showPage('page-m2'); scrollTo('s2-4')">Bitcoin's Limits</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m3'); toggleModule(this, 'm3')">
+        <div class="module-num unlocked">3</div>
+        <div class="nav-module-title">Smart Contracts <span class="subtitle">Ethereum & Programmability</span></div>
+      </div>
+      <div class="nav-sections" id="m3">
+        <div class="nav-section" onclick="showPage('page-m3'); scrollTo('s3-1')">What Are Smart Contracts?</div>
+        <div class="nav-section" onclick="showPage('page-m3'); scrollTo('s3-2')">How Ethereum Works</div>
+        <div class="nav-section" onclick="showPage('page-m3'); scrollTo('s3-3')">Gas, EVM & Programmability</div>
+        <div class="nav-section" onclick="showPage('page-m3'); scrollTo('s3-4')">Why This Changed Everything</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m4'); toggleModule(this, 'm4')">
+        <div class="module-num unlocked">4</div>
+        <div class="nav-module-title">Ecosystems <span class="subtitle">Chain Wars & Tradeoffs</span></div>
+      </div>
+      <div class="nav-sections" id="m4">
+        <div class="nav-section" onclick="showPage('page-m4'); scrollTo('s4-1')">Ethereum's Scaling Roadmap</div>
+        <div class="nav-section" onclick="showPage('page-m4'); scrollTo('s4-2')">Solana's Architecture</div>
+        <div class="nav-section" onclick="showPage('page-m4'); scrollTo('s4-3')">The Rest of the Ecosystem</div>
+        <div class="nav-section" onclick="showPage('page-m4'); scrollTo('s4-4')">Choosing a Chain as a Founder</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m5'); toggleModule(this, 'm5')">
+        <div class="module-num unlocked">5</div>
+        <div class="nav-module-title">Tokenomics <span class="subtitle">Value, Supply & Markets</span></div>
+      </div>
+      <div class="nav-sections" id="m5">
+        <div class="nav-section" onclick="showPage('page-m5'); scrollTo('s5-1')">Supply Mechanics</div>
+        <div class="nav-section" onclick="showPage('page-m5'); scrollTo('s5-2')">How Tokens Gain Value</div>
+        <div class="nav-section" onclick="showPage('page-m5'); scrollTo('s5-3')">Liquidity Infrastructure</div>
+        <div class="nav-section" onclick="showPage('page-m5'); scrollTo('s5-4')">Case Studies</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m6'); toggleModule(this, 'm6')">
+        <div class="module-num unlocked">6</div>
+        <div class="nav-module-title">DeFi <span class="subtitle">Real Use Cases</span></div>
+      </div>
+      <div class="nav-sections" id="m6">
+        <div class="nav-section" onclick="showPage('page-m6'); scrollTo('s6-1')">Automated Market Makers</div>
+        <div class="nav-section" onclick="showPage('page-m6'); scrollTo('s6-2')">Lending & Borrowing</div>
+        <div class="nav-section" onclick="showPage('page-m6'); scrollTo('s6-3')">Yield, Staking & Risk</div>
+        <div class="nav-section" onclick="showPage('page-m6'); scrollTo('s6-4')">Composability</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-module-header" onclick="showPage('page-m7'); toggleModule(this, 'm7')">
+        <div class="module-num unlocked">7</div>
+        <div class="nav-module-title">Founder Thinking <span class="subtitle">Build, Launch, Win</span></div>
+      </div>
+      <div class="nav-sections" id="m7">
+        <div class="nav-section" onclick="showPage('page-m7'); scrollTo('s7-1')">Token vs. No Token</div>
+        <div class="nav-section" onclick="showPage('page-m7'); scrollTo('s7-2')">How Projects Die</div>
+        <div class="nav-section" onclick="showPage('page-m7'); scrollTo('s7-3')">Community & GTM</div>
+        <div class="nav-section" onclick="showPage('page-m7'); scrollTo('s7-4')">Legal & Fundraising</div>
+      </div>
+    </div>
+
+    <div class="nav-module">
+      <div class="nav-founder-header" id="nav-founder" onclick="showPage('page-founder'); toggleModule(this, 'mf')">
+        <div class="module-num founder-num">⚡</div>
+        <div class="nav-module-title" style="color:#f7931a;">Founder Mode <span class="subtitle" style="color:var(--muted)">Launch Playbook</span></div>
+      </div>
+      <div class="nav-sections" id="mf">
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-1')">Phase 1: Ideation</div>
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-2')">Phase 2: Token Design</div>
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-3')">Phase 3: Build & Testnet</div>
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-4')">Phase 4: TGE Launch</div>
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-5')">Phase 5: DAO & Governance</div>
+        <div class="nav-section" onclick="showPage('page-founder'); scrollTo('sf-6')">Phase 6: Evaluation Framework</div>
+      </div>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════ -->
+<main id="main">
+
+<!-- ════════════════════════
+     MODULE 1
+════════════════════════ -->
+<div class="page active" id="page-m1">
+
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 1 · Foundations</div>
+    <h2>Money, Blockchains,<br>Keys & Transactions</h2>
+    <p>Before you can build in crypto, you need to understand why it exists at a first-principles level. Not the hype — the engineering, economics, and incentive design that make it work.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~45</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">First Principles</span></div>
+    </div>
+  </div>
+
+  <!-- ── S1: What Is Money ── -->
+  <div class="section" id="s1-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">💰</div>
+      <div>
+        <h3>1.1 — What Is Money?</h3>
+        <p>The historical and systemic foundation of everything crypto is trying to replace or improve</p>
+      </div>
+    </div>
+
+    <p>To understand cryptocurrency, you need to understand what <strong>money actually is</strong> — not in the "green paper" sense, but in the systems-design sense. Money is not inherently valuable. It is a <em>social coordination technology</em>.</p>
+
+    <h4>Money's Three Core Functions</h4>
+    <p>Every monetary system — from cowrie shells to US dollars to Bitcoin — is evaluated against the same three properties:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔁 Medium of Exchange</div>
+        <div class="card-body">Something people accept as payment. Solves the "double coincidence of wants" problem — instead of bartering (I have fish, you want grain), we use a common intermediary that everyone accepts.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📦 Store of Value</div>
+        <div class="card-body">Holds its purchasing power over time. A good store of value doesn't rot, doesn't inflate away, and isn't easily confiscated. Gold held this role for millennia.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📐 Unit of Account</div>
+        <div class="card-body">A standard measurement for pricing goods. Lets you compare the value of a house, a car, and a sandwich on one shared scale. This requires widespread adoption and stability.</div>
+      </div>
+    </div>
+
+    <div class="callout analogy">
+      <div class="callout-icon">🏗️</div>
+      <div class="callout-body">
+        <strong>Founder Analogy</strong>
+        <p>Think of money as a network protocol. TCP/IP lets computers agree on how to exchange data. Money is the protocol humans agreed to use for exchanging value. Its "value" comes entirely from network adoption — just like a messaging app is worthless if nobody uses it.</p>
+      </div>
+    </div>
+
+    <h4>The Evolution of Money: A Timeline</h4>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.15);border:1px solid rgba(247,147,26,0.4);">🐚</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Commodity Money (~3000 BC)</h5>
+          <p>Shells, salt, cattle. Valuable because the <em>thing itself</em> had intrinsic use. Problem: not portable, not divisible, not durable.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.15);border:1px solid rgba(247,147,26,0.4);">🪙</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Metallic Money (~600 BC)</h5>
+          <p>Gold and silver coins. Scarce by nature, durable, divisible. This worked for 2,500 years. Gold is not valuable because it's shiny — it's valuable because it's <em>hard to produce</em> (scarce) and doesn't decay.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.15);border:1px solid rgba(247,147,26,0.4);">📜</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Representative Money (1600s–1971)</h5>
+          <p>Paper notes redeemable for gold. Banks issued receipts for gold they held. The receipt was money. The gold was the backing. In 1971, Nixon ended this — the US dollar was no longer redeemable for gold (Bretton Woods collapse).</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.15);border:1px solid rgba(247,147,26,0.4);">🏦</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Fiat Money (1971–present)</h5>
+          <p>Money backed by <em>nothing but government decree</em> ("fiat" = "let it be done" in Latin). The dollar's value comes from: legal tender laws, military power, tax obligations, and global adoption. No gold. No physical backing. Pure trust + coercion.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.2);border:1px solid rgba(108,99,255,0.5);">⬡</div>
+        </div>
+        <div class="timeline-content">
+          <h5>Digital / Cryptographic Money (2009–present)</h5>
+          <p>Backed by <em>mathematics and distributed consensus</em>. No government, no gold, no decree. The rules are enforced by code running on thousands of computers simultaneously. This is the radical experiment Bitcoin started.</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>The Fiat Problem: Why This Matters</h4>
+    <p>Understanding why crypto exists requires understanding what's <strong>broken</strong> about fiat money. This is not political conspiracy — it's monetary mechanics:</p>
+
+    <div class="code-block">
+<span class="comment">// How fiat money supply works</span>
+
+<span class="label">Central Bank</span> can:
+  - Print new money (Quantitative Easing)
+  - Set interest rates (cost of borrowing)
+  - Intervene in markets
+
+<span class="label">Result</span>:
+  - 1971: $1 USD = $1 USD
+  - 2024: $1 USD = <span class="value">~$0.06</span> in 1971 purchasing power
+  - ~94% debasement in 53 years
+
+<span class="comment">// The "invisible tax" of inflation</span>
+<span class="label">Inflation Rate</span>: <span class="value">3% annually</span>
+<span class="label">Effect</span>: savings halve in value every ~24 years
+  without the holder doing anything wrong.
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>Critical Insight</strong>
+        <p>Inflation is not a bug in fiat — it's a design feature. Governments benefit from mild inflation: it erodes debt, encourages spending, and gives central banks a policy lever. Bitcoin was explicitly designed to be the opposite: a fixed supply, no central authority, no inflation after the year ~2140.</p>
+      </div>
+    </div>
+
+    <h4>What Makes "Good" Money?</h4>
+    <p>Economists use these properties to grade any monetary asset. This is the lens you should use to evaluate <em>every crypto asset</em>:</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Definition</th>
+          <th>Gold</th>
+          <th>USD</th>
+          <th>Bitcoin</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Scarcity</strong></td>
+          <td>Limited supply, hard to produce</td>
+          <td><span class="badge green">High</span></td>
+          <td><span class="badge red">None</span></td>
+          <td><span class="badge green">Max 21M</span></td>
+        </tr>
+        <tr>
+          <td><strong>Divisibility</strong></td>
+          <td>Can break into small units</td>
+          <td><span class="badge yellow">Hard</span></td>
+          <td><span class="badge green">Cents</span></td>
+          <td><span class="badge green">Satoshis (10⁻⁸)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Portability</strong></td>
+          <td>Easy to move across distances</td>
+          <td><span class="badge red">Low</span></td>
+          <td><span class="badge green">Digital</span></td>
+          <td><span class="badge green">Internet-native</span></td>
+        </tr>
+        <tr>
+          <td><strong>Durability</strong></td>
+          <td>Doesn't degrade over time</td>
+          <td><span class="badge green">Permanent</span></td>
+          <td><span class="badge yellow">Paper degrades</span></td>
+          <td><span class="badge green">Digital, permanent</span></td>
+        </tr>
+        <tr>
+          <td><strong>Verifiability</strong></td>
+          <td>Easy to confirm authenticity</td>
+          <td><span class="badge yellow">Requires testing</span></td>
+          <td><span class="badge yellow">Requires trust</span></td>
+          <td><span class="badge green">Cryptographically provable</span></td>
+        </tr>
+        <tr>
+          <td><strong>Censorship Resistance</strong></td>
+          <td>No one can freeze or block it</td>
+          <td><span class="badge yellow">Can be seized</span></td>
+          <td><span class="badge red">Easily frozen</span></td>
+          <td><span class="badge green">No authority can block</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- ── S2: The Problem Crypto Solves ── -->
+  <div class="section" id="s1-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(255,77,109,0.1);">⚡</div>
+      <div>
+        <h3>1.2 — The Problem Crypto Solves</h3>
+        <p>Not just "bad banks" — there are deep technical and systemic failures crypto addresses</p>
+      </div>
+    </div>
+
+    <p>Cryptocurrency doesn't exist because some hackers hated banks. It exists because there are <strong>fundamental, structural problems</strong> in how value is moved, stored, and controlled digitally. Let's go through each one with precision.</p>
+
+    <h4>Problem 1: The Double-Spend Problem</h4>
+    <p>This is the core computer science problem that held back digital money for decades. Physical cash has one property that made it "safe": <strong>you can only spend it once</strong>. If you give me a $20 bill, you no longer have it.</p>
+    <p>Digital data doesn't work that way. A digital file can be copied infinitely. So how do you prevent someone from sending the same "digital dollar" to two people at the same time? Before crypto, the only solution was a <em>trusted third party</em> (a bank) that kept the official ledger.</p>
+
+    <div class="diagram">
+      <div class="diagram-label">The Old Solution (Centralized Ledger)</div>
+      <div class="diagram-row">
+        <div class="diagram-box highlight">Alice: $100</div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box" style="border-color:var(--danger);color:var(--danger)">🏦 Bank Server<br><span style="font-size:10px">(Single point of truth)</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight2">Bob: +$100</div>
+      </div>
+      <div style="margin-top:16px; font-size:11px; color:var(--muted)">Bank validates Alice has funds → deducts → credits Bob. Bank is the arbiter. You must trust the bank.</div>
+      <div style="margin-top:20px" class="diagram-label">The Crypto Solution (Distributed Consensus)</div>
+      <div class="diagram-row">
+        <div class="diagram-box highlight">Alice's Wallet</div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box">Node 1</div>
+        <div class="diagram-box">Node 2</div>
+        <div class="diagram-box">Node 3</div>
+        <div class="diagram-box">Node 4</div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight2">Bob's Wallet</div>
+      </div>
+      <div style="margin-top:8px; font-size:11px; color:var(--muted)">Thousands of nodes independently verify the transaction. No single point of control. No trust required — only math.</div>
+    </div>
+
+    <h4>Problem 2: Counterparty Risk and Custodianship</h4>
+    <p>When you deposit money in a bank, you don't own that money anymore — legally, you own a <em>claim</em> against the bank. The bank owns the money. This means:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">🔒 Account Freezing</div>
+        <div class="card-body">Governments can instruct banks to freeze your account instantly. This has happened to activists, dissidents, small businesses, and innocent people caught in compliance sweeps.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">🏚️ Bank Runs & Insolvency</div>
+        <div class="card-body">If a bank becomes insolvent (e.g., SVB in 2023), depositors risk losing funds above insured limits. The bank gambled with your money. You had no say.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">🌍 Cross-Border Friction</div>
+        <div class="card-body">Sending $10,000 internationally takes 3–5 days, costs ~$50 in fees, and requires both parties to have bank accounts. 1.4B adults globally are unbanked.</div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--danger)">📊 Inflation Without Consent</div>
+        <div class="card-body">You cannot opt out of currency inflation. Your savings devalue whether you consent or not. In countries like Argentina (100%+ annual inflation) or Zimbabwe, this has been catastrophic.</div>
+      </div>
+    </div>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>The Philosophical Core</strong>
+        <p>Crypto's fundamental claim is this: <em>you should be able to hold and transfer value without requiring permission from any institution</em>. This is the concept of "self-sovereignty" — owning your money the way you own physical cash, but in digital form, without it being tied to a bank's survival or a government's goodwill.</p>
+      </div>
+    </div>
+
+    <h4>Problem 3: Programmability of Money</h4>
+    <p>Traditional money is "dumb" — it can only move. You cannot attach conditions to a wire transfer. You cannot say "release these funds only if both parties sign" or "automatically distribute revenue splits every second." Crypto (especially smart contract platforms) makes money <em>programmable</em>. This unlocks entirely new financial primitives — covered in Module 3.</p>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>Founder Lens</strong>
+        <p>Think about what became possible when emails replaced physical mail, or APIs replaced manual data entry. Programmable money does to financial infrastructure what the internet did to communication — it removes gatekeepers and enables anyone to build financial products without a banking license.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── S3: What Is a Blockchain ── -->
+  <div class="section" id="s1-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">⛓️</div>
+      <div>
+        <h3>1.3 — What Is a Blockchain?</h3>
+        <p>Not a buzzword — a specific data structure with specific properties that solves a specific problem</p>
+      </div>
+    </div>
+
+    <p>The word "blockchain" is one of the most misused terms in technology. Let's establish exactly what it means at a technical level, because understanding this will help you evaluate <em>any</em> project's claims.</p>
+
+    <div class="concept-box">
+      <div class="concept-label">Precise Definition</div>
+      <div class="concept-title">A blockchain is an append-only, cryptographically linked list of batched transaction records, maintained by a distributed network of nodes that achieve consensus without trusting each other.</div>
+      <p>Every word in that definition matters. Let's unpack each component.</p>
+    </div>
+
+    <h4>Component 1: The Block</h4>
+    <p>A block is a container that holds a <strong>batch of validated transactions</strong>. Think of it like a page in a public ledger book. Each block contains:</p>
+
+    <div class="code-block">
+<span class="comment">// Anatomy of a Block</span>
+Block {
+  <span class="label">Header</span>: {
+    block_number:    <span class="value">850,000</span>            <span class="comment">// position in chain</span>
+    timestamp:       <span class="value">2024-04-07T12:30:00Z</span>
+    previous_hash:   <span class="value">"0000a3f8b2..."</span>      <span class="comment">// links to prior block</span>
+    merkle_root:     <span class="value">"7c4e21d9..."</span>       <span class="comment">// fingerprint of all txns</span>
+    nonce:           <span class="value">3,829,471</span>           <span class="comment">// proof-of-work solution</span>
+    difficulty:      <span class="value">88,100,000,000</span>
+  }
+  <span class="label">Body</span>: [
+    Transaction_1,  <span class="comment">// Alice → Bob: 0.5 BTC</span>
+    Transaction_2,  <span class="comment">// Carol → Dave: 1.2 BTC</span>
+    Transaction_3,  <span class="comment">// Eve → Frank: 0.01 BTC</span>
+    ...             <span class="comment">// ~2,000–3,000 transactions</span>
+  ]
+}
+    </div>
+
+    <h4>Component 2: Cryptographic Hashing — The Chain's Glue</h4>
+    <p>This is the most important technical mechanism to understand. A <strong>hash function</strong> is a one-way mathematical operation that takes any input and produces a fixed-length output (called a digest). It has three critical properties:</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔒 Deterministic</div>
+        <div class="card-body">Same input always produces identical output. "Bitcoin" → always the same 64-character string. No randomness.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔀 Avalanche Effect</div>
+        <div class="card-body">Change one character of input and the output is completely different. "Bitcoin" vs "bitcoin" → totally different hashes. Small input change = massive output change.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🚫 One-Way (Preimage Resistance)</div>
+        <div class="card-body">Given a hash output, you cannot reverse-engineer the input. It is computationally infeasible — like trying to un-scramble an egg.</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+<span class="comment">// SHA-256 hash examples (Bitcoin's hash function)</span>
+SHA256(<span class="value">"Bitcoin"</span>)
+→ <span class="value">b4056df6691f8dc72e56302ddad345d65fead3ead9299609a826e2344eb63aa4</span>
+
+SHA256(<span class="value">"bitcoin"</span>)  <span class="comment">// one letter change</span>
+→ <span class="value">6b88c087247aa2f07ee1c5956b8e1a9f4c7f892a70e324f1bb3d161e05ca107b</span>
+
+<span class="comment">// Totally different. Unpredictable. Irreversible.</span>
+    </div>
+
+    <p>Every block contains the <strong>hash of the previous block</strong> in its header. This is what makes it a <em>chain</em>. If you alter any past transaction, you change that block's hash, which breaks the reference in the next block, which cascades through every subsequent block. You'd have to redo all the work for every block after your target — while the entire network is racing ahead. This is computationally impossible for an attacker.</p>
+
+    <div class="diagram">
+      <div class="diagram-label">The Cryptographic Chain — Why Tampering Is Impossible</div>
+      <div class="diagram-row">
+        <div class="diagram-box highlight3">
+          Block 99<br>
+          <span style="font-size:10px;color:var(--muted)">prev: "000abc..."</span><br>
+          <span style="font-size:10px;color:var(--muted)">hash: "000def..."</span>
+        </div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight3">
+          Block 100<br>
+          <span style="font-size:10px;color:var(--muted)">prev: "000def..."</span><br>
+          <span style="font-size:10px;color:var(--muted)">hash: "000xyz..."</span>
+        </div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight3">
+          Block 101<br>
+          <span style="font-size:10px;color:var(--muted)">prev: "000xyz..."</span><br>
+          <span style="font-size:10px;color:var(--muted)">hash: "000pqr..."</span>
+        </div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box" style="border-color:var(--muted);color:var(--muted)">Block 102...</div>
+      </div>
+      <div style="margin-top:16px;font-size:11px;color:var(--danger)">If you alter Block 100's data → its hash changes → Block 101's "prev" reference is now wrong → cascading invalidation</div>
+    </div>
+
+    <h4>Component 3: Distributed Consensus</h4>
+    <p>The blockchain isn't stored in one place. Thousands of computers ("nodes") each hold a complete copy. When new transactions are submitted, nodes must <strong>agree on which transactions are valid and in what order</strong> — without a central coordinator. This is the <em>Byzantine Generals Problem</em> in computer science, and Satoshi's key contribution was solving it for an open, adversarial network.</p>
+
+    <p>There are two main ways blockchains achieve consensus:</p>
+
+    <table class="compare-table">
+      <thead>
+        <tr><th>Mechanism</th><th>How It Works</th><th>Who Uses It</th><th>Trade-offs</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Proof of Work (PoW)</strong></td>
+          <td>Miners compete to solve a computationally hard puzzle. Winner adds the next block, earns the block reward. Requires real-world energy expenditure.</td>
+          <td>Bitcoin, Litecoin</td>
+          <td><span class="badge green">Proven secure</span> <span class="badge red">Energy intensive</span></td>
+        </tr>
+        <tr>
+          <td><strong>Proof of Stake (PoS)</strong></td>
+          <td>Validators lock up ("stake") crypto as collateral. Randomly selected to propose blocks proportional to stake. Misbehavior = stake destroyed ("slashing").</td>
+          <td>Ethereum (post-Merge), Solana, Cardano</td>
+          <td><span class="badge green">Energy efficient</span> <span class="badge yellow">Different security model</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Why Proof of Work Has Gravity</strong>
+        <p>PoW's "waste" of energy is a feature, not a bug. It's what makes Bitcoin's history immutable — rewriting it would require more electricity than most countries consume. The energy <em>is</em> the security. This is called "unforgeable costliness" — the same property that makes gold valuable (costly to mine).</p>
+      </div>
+    </div>
+
+    <h4>The Blockchain Trilemma</h4>
+    <p>Every blockchain must navigate a fundamental three-way tradeoff. You can optimize for any two, but maximizing all three simultaneously is an unsolved engineering challenge. This is why hundreds of competing blockchains exist.</p>
+
+    <div class="diagram">
+      <div class="diagram-label">The Scalability Trilemma (Vitalik Buterin)</div>
+      <div class="diagram-row">
+        <div class="diagram-box highlight">🔐 Security<br><span style="font-size:10px">Resistant to 51% attacks,<br>Sybil attacks, reorg</span></div>
+        <div class="diagram-box highlight2">⚡ Scalability<br><span style="font-size:10px">High TPS, low fees,<br>fast finality</span></div>
+        <div class="diagram-box highlight3">🌐 Decentralization<br><span style="font-size:10px">No central control,<br>permissionless nodes</span></div>
+      </div>
+      <div style="margin-top:16px;font-size:12px;color:var(--muted)">Bitcoin: maximizes Security + Decentralization → slow, expensive&nbsp;&nbsp;|&nbsp;&nbsp;Solana: maximizes Security + Scalability → more centralized</div>
+    </div>
+
+  </div>
+
+  <!-- ── S4: Wallets, Keys, Transactions ── -->
+  <div class="section" id="s1-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">🔑</div>
+      <div>
+        <h3>1.4 — Wallets, Keys & Transactions</h3>
+        <p>The cryptographic machinery that proves ownership without revealing your identity</p>
+      </div>
+    </div>
+
+    <p>This is where most explanations go shallow. Let's go deep. A crypto wallet has almost nothing in common with a physical wallet. It doesn't "hold" your crypto. It holds your <strong>private keys</strong> — and the crypto itself lives on the blockchain, not in your wallet.</p>
+
+    <h4>Public-Key Cryptography: The Foundation</h4>
+    <p>Every wallet is built on an asymmetric cryptographic key pair — two mathematically linked numbers with a fascinating property: what one key encrypts, only the other key can decrypt. The math is based on <strong>Elliptic Curve Cryptography (ECC)</strong>.</p>
+
+    <div class="code-block">
+<span class="comment">// Key generation flow (simplified)</span>
+
+<span class="label">Step 1</span>: Generate a random 256-bit number
+  private_key = <span class="value">0x4b3a1f8d9e2c7a6b5041e3f8d9c2b7a6...</span>
+  <span class="comment">// This is your secret. Never share it. Ever.</span>
+  <span class="comment">// 2^256 possible values ≈ atoms in observable universe</span>
+
+<span class="label">Step 2</span>: Multiply by elliptic curve generator point G
+  public_key = private_key × G
+  <span class="comment">// One-way: easy to compute forward, impossible to reverse</span>
+  <span class="comment">// Like: easy to multiply 2 primes together,</span>
+  <span class="comment">// impossible to factorize the result back into primes</span>
+
+<span class="label">Step 3</span>: Hash the public key → Bitcoin address
+  address = RIPEMD160(SHA256(public_key))
+  → <span class="value">1A1zP1eP5QGefi2DMPTfTL5SLmv7Divf</span>Rc
+  <span class="comment">// This is your "account number" — safe to share publicly</span>
+    </div>
+
+    <div class="callout analogy">
+      <div class="callout-icon">📮</div>
+      <div class="callout-body">
+        <strong>The Mailbox Analogy</strong>
+        <p>Your <strong>public key / address</strong> is like your mailbox slot — anyone can drop mail in. Your <strong>private key</strong> is the only key that opens the box. You can share your address freely. If you lose the private key, the mailbox is permanently locked — there's no locksmith in the world who can help you.</p>
+      </div>
+    </div>
+
+    <h4>How a Transaction Actually Works</h4>
+    <p>When you send crypto, you're not "moving" anything — you're <strong>publishing a signed message</strong> to the blockchain that says "I, the owner of address X, authorize the transfer of Y coins to address Z." The network verifies your signature, then updates the global ledger.</p>
+
+    <div class="diagram">
+      <div class="diagram-label">Transaction Lifecycle — From Wallet to Blockchain</div>
+      <div class="diagram-row">
+        <div class="diagram-box highlight">1. Construct TX<br><span style="font-size:10px">From: Alice's addr<br>To: Bob's addr<br>Amount: 0.5 BTC</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight2">2. Sign TX<br><span style="font-size:10px">Hash the TX data<br>Sign with private key<br>Attach signature</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight3">3. Broadcast<br><span style="font-size:10px">Send to mempool<br>(unconfirmed pool)</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight">4. Validate<br><span style="font-size:10px">Nodes verify sig<br>Check Alice has funds<br>No double-spend</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight2">5. Confirm<br><span style="font-size:10px">Miner includes in block<br>Block added to chain<br>Irreversible</span></div>
+      </div>
+    </div>
+
+    <h4>Digital Signatures: Proving Ownership Without Revealing the Key</h4>
+    <p>This is the elegant cryptographic magic at the heart of every crypto transaction. A <strong>digital signature</strong> proves you know the private key without revealing it — like proving you know a password without typing it out.</p>
+
+    <div class="code-block">
+<span class="comment">// Digital signature creation and verification</span>
+
+<span class="comment">// Alice signs a transaction:</span>
+tx_data     = <span class="value">"Send 0.5 BTC to Bob at block 850000"</span>
+tx_hash     = SHA256(tx_data)
+signature   = ECDSA_Sign(tx_hash, alice_private_key)
+<span class="comment">// Signature: unique to THIS tx + THIS private key</span>
+
+<span class="comment">// Any node verifies (without knowing Alice's private key):</span>
+is_valid = ECDSA_Verify(tx_hash, signature, alice_public_key)
+<span class="comment">// → true: signature mathematically proves private key ownership</span>
+<span class="comment">// → false: reject. Signature is forged or wrong key.</span>
+
+<span class="comment">// The critical property:</span>
+<span class="comment">// Signature is valid ONLY for this exact transaction</span>
+<span class="comment">// Copy-pasting the signature to a different tx → invalid</span>
+    </div>
+
+    <h4>Seed Phrases: The Master Key</h4>
+    <p>Modern wallets don't just hold one private key — they hold a <strong>seed phrase</strong> (also called a mnemonic), a sequence of 12 or 24 common English words. This single phrase can derive millions of private/public key pairs using a standard called <em>BIP-39/BIP-44</em>. One backup. All your accounts across all chains.</p>
+
+    <div class="callout critical">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-body">
+        <strong>The Irreversibility Principle</strong>
+        <p>This is the hardest mental shift in crypto: <strong>there are no chargebacks, no customer support, no "forgot my password."</strong> If you send to the wrong address — gone. If you lose your private key — gone. If you share your seed phrase and someone takes your funds — gone. This is not a flaw; it's the cost of true self-sovereignty. It requires a new standard of personal security discipline.</p>
+      </div>
+    </div>
+
+    <h4>Types of Wallets: The Security Spectrum</h4>
+    <table class="compare-table">
+      <thead>
+        <tr><th>Wallet Type</th><th>Keys Stored Where</th><th>Security</th><th>Convenience</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Hardware Wallet</strong><br><em style="font-size:11px;color:var(--muted)">Ledger, Trezor</em></td>
+          <td>Offline device, never touches internet</td>
+          <td><span class="badge green">Maximum</span></td>
+          <td><span class="badge yellow">Low</span></td>
+          <td>Long-term holding</td>
+        </tr>
+        <tr>
+          <td><strong>Software / Desktop Wallet</strong><br><em style="font-size:11px;color:var(--muted)">MetaMask, Phantom</em></td>
+          <td>Encrypted on your device</td>
+          <td><span class="badge yellow">Medium</span></td>
+          <td><span class="badge green">High</span></td>
+          <td>DeFi interactions</td>
+        </tr>
+        <tr>
+          <td><strong>Exchange Custodial</strong><br><em style="font-size:11px;color:var(--muted)">Coinbase, Binance</em></td>
+          <td>Exchange holds your keys</td>
+          <td><span class="badge red">Low</span></td>
+          <td><span class="badge green">Maximum</span></td>
+          <td>Active trading</td>
+        </tr>
+        <tr>
+          <td><strong>Paper Wallet</strong></td>
+          <td>Written/printed offline</td>
+          <td><span class="badge green">High (if done right)</span></td>
+          <td><span class="badge red">Very low</span></td>
+          <td>Cold storage</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>Founder Principle: "Not Your Keys, Not Your Coins"</strong>
+        <p>FTX (2022) held ~$8B of customer funds and went bankrupt. Every customer who held coins on FTX had "not your keys" risk. As a founder building in this space, understanding the custody model is existential — it determines your liability, your users' trust, and your regulatory exposure.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── S5: Checkpoint ── -->
+  <div class="section" id="s1-5">
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 1 Checkpoint — Can You Answer These?</div>
+      <ul>
+        <li>What are the three functions of money, and why does Bitcoin score well/poorly on each?</li>
+        <li>What is the double-spend problem, and why does a blockchain solve it without a bank?</li>
+        <li>What does it mean for a hash function to have the "avalanche effect," and why does that matter for blockchain security?</li>
+        <li>If someone gives you their public key, can you steal their funds? Why not?</li>
+        <li>What is the difference between a blockchain node, a miner, and a wallet? What does each one do?</li>
+        <li>Explain the Blockchain Trilemma to someone who has never heard of it using a real-world example.</li>
+        <li>What would happen to the blockchain if someone altered a transaction in Block 100 when the chain is currently at Block 850,000?</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn disabled">← Previous</button>
+      <span style="color:var(--muted);font-size:13px">Module 1 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m2')">Module 2: Bitcoin →</button>
+    </div>
+  </div>
+
+</div><!-- end page-m1 -->
+
+
+<!-- ════════════════════════
+     MODULE 2 — BITCOIN
+════════════════════════ -->
+<div class="page" id="page-m2">
+
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 2 · Bitcoin</div>
+    <h2>The Original Protocol:<br>Why Bitcoin Is Different</h2>
+    <p>Bitcoin is not "digital gold" by marketing — it earned that label through specific technical design choices that took 50+ years of cryptographic research to make possible. Understand the engineering before the economics.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~40</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Protocol-Level</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s2-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">₿</div>
+      <div>
+        <h3>2.1 — Why Bitcoin Was Created</h3>
+        <p>The specific historical moment and ideological context that produced Satoshi's whitepaper</p>
+      </div>
+    </div>
+
+    <p>Bitcoin was not born in a vacuum. It was born in the wreckage of the 2008 global financial crisis, and its design choices are a direct response to what went wrong.</p>
+
+    <h4>The 2008 Context</h4>
+    <p>In September 2008, Lehman Brothers collapsed. AIG needed a $182B government bailout. The US Federal Reserve printed trillions of dollars. Millions lost homes. The people responsible were not jailed — many received bonuses. This is the environment in which Satoshi Nakamoto published the Bitcoin whitepaper on October 31, 2008.</p>
+
+    <div class="callout insight">
+      <div class="callout-icon">📜</div>
+      <div class="callout-body">
+        <strong>The Genesis Block Message</strong>
+        <p>Embedded in Bitcoin's very first block (Block 0, January 3, 2009) is a headline from The Times newspaper: <em>"Chancellor on brink of second bailout for banks."</em> This was not a technical comment — it was a political statement. Bitcoin's creator permanently encoded the reason for its existence into the protocol itself.</p>
+      </div>
+    </div>
+
+    <h4>The Cypherpunk Lineage</h4>
+    <p>Bitcoin did not emerge from nothing. It was the culmination of decades of work by the <strong>cypherpunk movement</strong> — a group of cryptographers, mathematicians, and privacy advocates who believed cryptographic tools were the path to individual freedom. Key predecessors:</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.4);">🔐</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>1976 — Diffie-Hellman Key Exchange</h5>
+          <p>First public-key cryptography. Proved you could have a secret conversation over an insecure channel without pre-sharing a password. The mathematical bedrock Bitcoin uses.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.4);">📧</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>1985–1993 — Digicash & David Chaum</h5>
+          <p>First attempt at digital anonymous cash. Used blind signatures. Required a central server — so Chaum's company going bankrupt in 1998 killed the entire system. Key lesson: <em>centralization is a single point of failure.</em></p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.4);">⛏️</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>1997 — Hashcash (Adam Back)</h5>
+          <p>Invented proof-of-work to combat email spam. Required senders to do a small computational task. Bitcoin adopted this exact mechanism for mining. Adam Back is now CEO of Blockstream.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.15);border:1px solid rgba(108,99,255,0.4);">🌐</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>2004 — RPOW & B-Money</h5>
+          <p>Hal Finney's Reusable Proof of Work and Wei Dai's B-Money concept sketched out almost all the ingredients Bitcoin needed. Satoshi acknowledged both in early emails.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.2);border:1px solid rgba(247,147,26,0.5);">₿</div>
+        </div>
+        <div class="timeline-content">
+          <h5>2008 — The Bitcoin Whitepaper</h5>
+          <p>Satoshi combined all existing pieces (PoW, public-key cryptography, P2P networking, Merkle trees) into a coherent system that solved the double-spend problem without a trusted third party. 9 pages. Changed the world.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section" id="s2-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">⚙️</div>
+      <div>
+        <h3>2.2 — How Bitcoin Works Technically</h3>
+        <p>Mining, the mempool, difficulty adjustment, and the halving — in real depth</p>
+      </div>
+    </div>
+
+    <h4>The Mining Process: Proof of Work in Detail</h4>
+    <p>Mining is often described as "solving math puzzles" — which is both accurate and misleading. The puzzle isn't intellectually interesting. It's deliberately brute-force. Here's what's actually happening:</p>
+
+    <div class="code-block">
+<span class="comment">// The Mining Target Problem</span>
+<span class="comment">// Miners must find a "nonce" (arbitrary number) such that:</span>
+
+SHA256( SHA256( block_header + nonce ) ) &lt; <span class="value">target_value</span>
+
+<span class="comment">// The target looks like:</span>
+target = <span class="value">0x000000000000000000029f470000000000000000000000000000000000000000</span>
+<span class="comment">// Note the leading zeros — that's the "difficulty"</span>
+<span class="comment">// More leading zeros required = harder puzzle</span>
+
+<span class="comment">// How hard? At current difficulty (~2024):</span>
+<span class="comment">// Probability of any single hash "winning" ≈ 1 in 88 trillion</span>
+<span class="comment">// Global hash rate: ~600 EH/s = 600,000,000,000,000,000,000 hashes/second</span>
+<span class="comment">// Average time to find a block: exactly 10 minutes (by design)</span>
+    </div>
+
+    <h4>The Difficulty Adjustment: Bitcoin's Clockwork</h4>
+    <p>Every 2,016 blocks (approximately 2 weeks), Bitcoin automatically adjusts the mining difficulty to maintain the 10-minute block time target. If miners got faster → difficulty goes up. If miners left the network → difficulty goes down. This is one of the most elegant pieces of engineering in Bitcoin.</p>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Why This Matters for Security</strong>
+        <p>The difficulty adjustment means Bitcoin's security scales with its value. As BTC price rises, more miners join (attracted by block rewards), hash rate increases, difficulty increases, and attacks become more expensive. The system is self-reinforcing — higher value → harder to attack.</p>
+      </div>
+    </div>
+
+    <h4>The UTXO Model: How Bitcoin Tracks Balances</h4>
+    <p>Bitcoin doesn't have "accounts" with balances. It uses an <strong>Unspent Transaction Output (UTXO)</strong> model — a fundamentally different accounting paradigm that most newcomers don't understand.</p>
+
+    <div class="code-block">
+<span class="comment">// You don't have a "wallet balance" of 2.5 BTC</span>
+<span class="comment">// You own a set of UTXOs that sum to 2.5 BTC:</span>
+
+UTXOs owned by Alice:
+  UTXO_1: <span class="value">1.0 BTC</span>  (received from Bob, tx: abc123)
+  UTXO_2: <span class="value">0.8 BTC</span>  (received from Carol, tx: def456)
+  UTXO_3: <span class="value">0.7 BTC</span>  (received as change, tx: ghi789)
+  Total:  <span class="value">2.5 BTC</span>
+
+<span class="comment">// To send 1.5 BTC to Dave, Alice must:</span>
+<span class="comment">// 1. "Consume" UTXO_1 + UTXO_2 (total: 1.8 BTC)</span>
+<span class="comment">// 2. Create output of 1.5 BTC → Dave</span>
+<span class="comment">// 3. Create change output of ~0.29 BTC → herself (0.01 BTC = miner fee)</span>
+<span class="comment">// UTXOs are indivisible — you consume them whole, get change back</span>
+    </div>
+
+    <h4>The Halving: Bitcoin's Monetary Policy in Code</h4>
+    <p>Every 210,000 blocks (~4 years), the block reward for miners is cut in half. This is Bitcoin's <strong>monetary policy</strong> — written in code, not decided by a committee.</p>
+
+    <table class="compare-table">
+      <thead><tr><th>Era</th><th>Block Reward</th><th>Year</th><th>Supply Issued</th></tr></thead>
+      <tbody>
+        <tr><td>Genesis</td><td>50 BTC / block</td><td>2009</td><td>0–10.5M BTC</td></tr>
+        <tr><td>1st Halving</td><td>25 BTC / block</td><td>2012</td><td>10.5M–15.75M BTC</td></tr>
+        <tr><td>2nd Halving</td><td>12.5 BTC / block</td><td>2016</td><td>15.75M–18.375M BTC</td></tr>
+        <tr><td>3rd Halving</td><td>6.25 BTC / block</td><td>2020</td><td>18.375M–19.6875M BTC</td></tr>
+        <tr><td><strong>4th Halving</strong></td><td><strong>3.125 BTC / block</strong></td><td><strong>2024</strong></td><td>~19.7M–20.34M BTC</td></tr>
+        <tr><td>Final</td><td>~0 BTC / block</td><td>~2140</td><td>21,000,000 BTC (hard cap)</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The S2F Mental Model</strong>
+        <p>Stock-to-Flow (S2F) measures scarcity by dividing total existing supply by annual new supply. Gold has S2F ~60 (takes 60 years of mining to double supply). After the 2024 halving, Bitcoin's S2F exceeds gold's. This is the mechanism that has historically correlated with price increases — though S2F is a model, not a guarantee.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section" id="s2-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(34,211,165,0.1);">💎</div>
+      <div>
+        <h3>2.3 — Why Bitcoin Has Value</h3>
+        <p>The multi-layered case for Bitcoin's valuation — not faith, but game theory and network effects</p>
+      </div>
+    </div>
+
+    <p>Bitcoin skeptics say "it's backed by nothing." This reveals a misunderstanding of what "backing" means. <em>Nothing backs the US dollar either</em> — just government decree and network adoption. Bitcoin's value comes from a different set of foundations.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📉 Enforced Scarcity</div>
+        <div class="card-body">21 million cap is enforced by code, not promise. No government, corporation, or individual can inflate the supply. This is historically unprecedented for a widely-used monetary asset.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 Network Effect</div>
+        <div class="card-body">140M+ holders. Liquidity on every major exchange. Accepted as collateral by traditional financial institutions. Each new user makes the network more valuable (Metcalfe's Law: value ∝ n²).</div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Settlement Layer</div>
+        <div class="card-body">Bitcoin settles billions in value per day with mathematical certainty, no reversals, 24/7. SWIFT (the global interbank system) operates on a T+2 basis with business hours. Bitcoin settles in ~60 minutes.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔒 Security Budget</div>
+        <div class="card-body">To attack Bitcoin (51% attack), you would need to control more hash power than the entire network. At current rates, this would cost hundreds of billions of dollars in hardware + electricity — and destroy the very asset you're attacking.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section" id="s2-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(255,77,109,0.1);">⚠️</div>
+      <div>
+        <h3>2.4 — Bitcoin's Real Limitations</h3>
+        <p>Honest assessment of what Bitcoin cannot do — and why that led to Ethereum</p>
+      </div>
+    </div>
+
+    <table class="compare-table">
+      <thead><tr><th>Limitation</th><th>Technical Cause</th><th>Practical Impact</th><th>Mitigation</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>~7 TPS</strong></td>
+          <td>1MB block size limit (SegWit: ~4MB effective), 10-min blocks</td>
+          <td>Visa does 24,000 TPS. Bitcoin cannot scale for global retail payments on-chain.</td>
+          <td>Lightning Network (Layer 2)</td>
+        </tr>
+        <tr>
+          <td><strong>Not Programmable</strong></td>
+          <td>Bitcoin Script is intentionally limited (not Turing-complete)</td>
+          <td>Cannot run smart contracts. No DeFi, no NFTs, no complex logic on Bitcoin base layer.</td>
+          <td>Sidechains (Stacks, Rootstock)</td>
+        </tr>
+        <tr>
+          <td><strong>Energy Usage</strong></td>
+          <td>Proof of Work requires massive hash rate</td>
+          <td>~150 TWh/year (comparable to Argentina). Regulatory and environmental criticism.</td>
+          <td>~50–75% renewable energy claims disputed</td>
+        </tr>
+        <tr>
+          <td><strong>Slow Finality</strong></td>
+          <td>6 confirmations (~60 min) for high-value security</td>
+          <td>Not suitable for point-of-sale or high-frequency applications without L2.</td>
+          <td>Lightning Network solves for small payments</td>
+        </tr>
+        <tr>
+          <td><strong>Long-Term Security Budget</strong></td>
+          <td>Block rewards decline to zero by ~2140</td>
+          <td>Miners must be sustained entirely by fees. Unknown if fees will be sufficient. Active research area.</td>
+          <td>Ordinals/Inscriptions increasing fee revenue</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Why Limitations Are Intentional</strong>
+        <p>Bitcoin's limitations are not engineering failures — they are deliberate tradeoffs. Vitalik Buterin proposed adding smart contract capability to Bitcoin in 2013. The Bitcoin community refused, citing security and complexity risks. That rejection is what led Vitalik to create Ethereum. Understanding this political/technical fork is crucial for understanding the entire crypto ecosystem.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 2 Checkpoint</div>
+      <ul>
+        <li>What was the specific historical context that motivated Bitcoin's creation?</li>
+        <li>What is a UTXO? Why did Satoshi use this model instead of account balances?</li>
+        <li>Explain the difficulty adjustment: what does it adjust, how often, and why is it critical?</li>
+        <li>Why does the halving matter for Bitcoin's value? What is the Stock-to-Flow model?</li>
+        <li>What are two concrete things Bitcoin <em>cannot</em> do, and what solutions have been proposed?</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m1')">← Module 1</button>
+      <span style="color:var(--muted);font-size:13px">Module 2 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m3')">Module 3: Smart Contracts →</button>
+    </div>
+  </div>
+
+</div><!-- end page-m2 -->
+
+
+<!-- ════════════════════════
+     MODULE 3 — SMART CONTRACTS
+════════════════════════ -->
+<div class="page" id="page-m3">
+
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 3 · Smart Contracts & Ethereum</div>
+    <h2>Programmable Money:<br>The World Computer</h2>
+    <p>Ethereum didn't just add features to Bitcoin. It changed the category of what a blockchain could be — from a payment rail to a global, trust-minimized computing platform. This module explains why that's revolutionary.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~50</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Protocol + Code</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s3-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">📄</div>
+      <div>
+        <h3>3.1 — What Are Smart Contracts?</h3>
+        <p>Code that enforces agreements without lawyers, courts, or counterparty trust</p>
+      </div>
+    </div>
+
+    <p>The term "smart contract" was coined by Nick Szabo in 1994 — 15 years before Bitcoin. His original definition: <em>"a set of promises, specified in digital form, including protocols within which the parties perform on these promises."</em> But Szabo had no blockchain to deploy them on.</p>
+
+    <div class="concept-box">
+      <div class="concept-label">Core Definition</div>
+      <div class="concept-title">A smart contract is code stored on a blockchain that automatically executes predefined logic when specific conditions are met — with no human intermediary required and no ability to stop or alter it once deployed.</div>
+      <p>Key word: <em>automatically</em>. The code IS the contract. If the conditions are met, execution happens. No judge, no arbitration, no "I'll pay you back next week."</p>
+    </div>
+
+    <h4>The Vending Machine Analogy</h4>
+    <p>Nick Szabo's original analogy remains the best: a vending machine is a primitive smart contract. Insert $1.50, press B4, get a Snickers. The machine doesn't need a cashier. It doesn't trust you. It doesn't care who you are. The logic is in the hardware — conditions met → outcome executes.</p>
+
+    <p>Smart contracts on Ethereum work the same way, but for any logic you can code: financial agreements, governance votes, NFT ownership, insurance payouts, cross-border trades.</p>
+
+    <h4>Why This Is Different From Regular Software</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔒 Immutable After Deployment</div>
+        <div class="card-body">Once deployed, code cannot be changed (without specific upgrade patterns). No company can secretly alter the rules. Users can read and verify exactly what will happen with their money.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 Transparent</div>
+        <div class="card-body">All code is public. Anyone can read a smart contract's logic. Contrast: you cannot read PayPal's transaction logic. In crypto, "don't trust, verify" is literal.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🤖 Self-Executing</div>
+        <div class="card-body">No manual intervention. Interest accrues every second, automatically. Liquidations trigger at specific prices, automatically. No delay, no human error, no selective enforcement.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔗 Composable</div>
+        <div class="card-body">Smart contracts can call other smart contracts. This creates "money legos" — protocols that can be stacked and combined in unexpected ways. This is the DeFi primitive. More in Module 6.</div>
+      </div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>The Double-Edged Sword</strong>
+        <p>Immutability is both a feature and a risk. If your contract has a bug, you cannot patch it. Hackers exploited a reentrancy bug in The DAO smart contract (2016) and drained $60M. The code did exactly what it was programmed to do — the programmer just didn't account for the attack vector. "Code is law" means bad code is bad law.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section" id="s3-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">◆</div>
+      <div>
+        <h3>3.2 — How Ethereum Works</h3>
+        <p>Accounts, state, and the fundamental architecture differences from Bitcoin</p>
+      </div>
+    </div>
+
+    <h4>Ethereum vs Bitcoin: A Different World Model</h4>
+    <p>Bitcoin is a <em>ledger of transactions</em>. Ethereum is a <em>state machine</em>. This is a fundamental architectural difference:</p>
+
+    <div class="code-block">
+<span class="comment">// Bitcoin's mental model:</span>
+<span class="comment">// "A sequence of validated money transfers"</span>
+State = Set of UTXOs (who owns what coins)
+Transaction = Consume UTXOs → Create new UTXOs
+New state = Previous state + valid transactions
+
+<span class="comment">// Ethereum's mental model:</span>
+<span class="comment">// "A distributed computer that remembers everything"</span>
+World State = Map of all addresses → { balance, nonce, code, storage }
+Transaction = Function call that transforms World State
+New state = EVM executes transaction code → mutates state
+    </div>
+
+    <p>Ethereum has two types of accounts — and understanding this distinction is critical:</p>
+
+    <table class="compare-table">
+      <thead><tr><th>Account Type</th><th>Controlled By</th><th>Has Code?</th><th>Initiates Txns?</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Externally Owned Account (EOA)</strong></td>
+          <td>Private key (human)</td>
+          <td>No</td>
+          <td>Yes</td>
+          <td>Your MetaMask wallet</td>
+        </tr>
+        <tr>
+          <td><strong>Contract Account</strong></td>
+          <td>Deployed code</td>
+          <td>Yes (immutable)</td>
+          <td>No (only reacts)</td>
+          <td>Uniswap, AAVE, any DeFi protocol</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Ethereum's Account Model (vs Bitcoin's UTXO)</h4>
+    <p>Ethereum uses an <strong>account balance model</strong> — much closer to a traditional bank account. Each address has a running balance. This is simpler to program (you can write contracts that check `msg.sender.balance`) but has different privacy and parallelization properties than Bitcoin's UTXO model.</p>
+
+    <div class="callout analogy">
+      <div class="callout-icon">🏦</div>
+      <div class="callout-body">
+        <strong>The Bank vs Vending Machine Architecture</strong>
+        <p>Bitcoin UTXO: like a physical cash economy — every coin has a traceable history, change comes back as new coins. Ethereum account model: like a bank — you have one account, a running balance, no concept of "specific coins." The account model makes programming much easier but sacrifices some privacy properties.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="section" id="s3-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">⛽</div>
+      <div>
+        <h3>3.3 — Gas, the EVM, and Programmability</h3>
+        <p>The economic machinery that prevents the World Computer from being abused</p>
+      </div>
+    </div>
+
+    <h4>The Ethereum Virtual Machine (EVM)</h4>
+    <p>The EVM is a sandboxed, deterministic, stack-based virtual machine that runs inside every Ethereum node simultaneously. When you call a smart contract function, every full node in the network executes the same code and must arrive at the same result. This is what makes it trustless — you don't trust any single node, you trust that 10,000 independent nodes all agreed.</p>
+
+    <div class="code-block">
+<span class="comment">// Solidity code (high-level, developer-friendly)</span>
+<span class="keyword">contract</span> SimpleEscrow {
+    address payable <span class="label">buyer</span>;
+    address payable <span class="label">seller</span>;
+    uint256 <span class="label">amount</span>;
+
+    <span class="keyword">function</span> deposit() <span class="keyword">external payable</span> {
+        <span class="label">buyer</span> = payable(msg.sender);
+        <span class="label">amount</span> = msg.value;   <span class="comment">// ETH locked in contract</span>
+    }
+
+    <span class="keyword">function</span> release() <span class="keyword">external</span> {
+        require(msg.sender == <span class="label">buyer</span>, <span class="value">"Only buyer"</span>);
+        <span class="label">seller</span>.transfer(<span class="label">amount</span>);  <span class="comment">// automatic payout</span>
+    }
+}
+<span class="comment">// No bank. No Escrow.com. No lawyer.</span>
+<span class="comment">// This code IS the escrow agreement.</span>
+    </div>
+
+    <h4>Gas: The Computational Economy</h4>
+    <p>Every operation the EVM executes costs <strong>gas</strong> — a unit of computational work. This is Ethereum's solution to the "halting problem" — preventing someone from deploying an infinite loop that locks up the entire network.</p>
+
+    <div class="code-block">
+<span class="comment">// How gas works</span>
+<span class="label">Gas Price</span>  = what you're willing to pay per unit (in Gwei, = 10⁻⁹ ETH)
+<span class="label">Gas Limit</span>  = max gas you'll allow this tx to consume
+<span class="label">Gas Used</span>   = actual gas consumed (you get refund on unused)
+<span class="label">TX Fee</span>     = Gas Used × Gas Price
+
+<span class="comment">// EIP-1559 (London Fork, 2021) changed this:</span>
+<span class="label">Base Fee</span>   = algorithmically set by network demand (burned 🔥)
+<span class="label">Priority Fee</span> = tip to validator for inclusion (they keep)
+<span class="label">TX Fee</span>     = (Base Fee + Priority Fee) × Gas Used
+
+<span class="comment">// Example: Sending ETH</span>
+Gas Used:    <span class="value">21,000</span>  (fixed for simple transfers)
+Base Fee:    <span class="value">15 Gwei</span>
+Priority:    <span class="value">1 Gwei</span>
+Total Cost:  <span class="value">21,000 × 16 Gwei = 0.000336 ETH ≈ ~$1.20</span>
+
+<span class="comment">// Complex DeFi swap: 150,000–300,000 gas</span>
+<span class="comment">// NFT mint: 50,000–200,000 gas</span>
+    </div>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>EIP-1559: The Deflationary Mechanism</strong>
+        <p>Since August 2021, every transaction burns the base fee — permanently removing ETH from supply. During high-network-activity periods, ETH becomes <em>deflationary</em> — more is burned than minted via staking rewards. This is Ethereum's built-in supply management: demand drives deflationary pressure. At peak usage (DeFi bull market), ETH's annual supply can shrink.</p>
+      </div>
+    </div>
+
+    <h4>Token Standards: The Interface That Created DeFi</h4>
+    <p>One of Ethereum's most impactful contributions was <strong>token standards</strong> — shared interfaces that let any wallet, exchange, or protocol interact with any token without custom integrations. This is what made the "money lego" composability possible.</p>
+
+    <table class="compare-table">
+      <thead><tr><th>Standard</th><th>Type</th><th>Key Feature</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr><td><strong>ERC-20</strong></td><td>Fungible Token</td><td>All units identical, transferable, approvable for spending by contracts</td><td>USDC, LINK, UNI, AAVE</td></tr>
+        <tr><td><strong>ERC-721</strong></td><td>Non-Fungible Token (NFT)</td><td>Each token has unique ID. Ownership tracked per token, not per address</td><td>CryptoPunks, Bored Apes, Pudgy Penguins</td></tr>
+        <tr><td><strong>ERC-1155</strong></td><td>Multi-Token</td><td>Single contract can contain both fungible and non-fungible tokens. More gas-efficient for games/collections</td><td>OpenSea, gaming items</td></tr>
+        <tr><td><strong>ERC-4626</strong></td><td>Tokenized Vault</td><td>Standard for yield-bearing vaults. Makes yield protocols composable</td><td>AAVE v3, Yearn vaults</td></tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <div class="section" id="s3-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">🌍</div>
+      <div>
+        <h3>3.4 — Why This Changed Everything</h3>
+        <p>The programmable money thesis and what it unlocked</p>
+      </div>
+    </div>
+
+    <p>The combination of smart contracts + token standards + composability created something qualitatively new: the ability to build entire financial systems from open-source code, available to anyone globally, operating 24/7, with no company in the middle.</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🏦 Decentralized Finance (DeFi)</div>
+        <div class="card-body">Lending, borrowing, trading, derivatives — all rebuilt as smart contracts. No credit checks, no KYC, no business hours. $50B in TVL at peak. Any wallet → global financial system.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎨 Digital Ownership (NFTs)</div>
+        <div class="card-body">For the first time, digital items can be verifiably scarce and provably owned. Not just art — tickets, credentials, game items, real estate deeds on-chain.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🗳️ Decentralized Governance (DAOs)</div>
+        <div class="card-body">Organizations that operate via token-weighted voting with on-chain execution. Decisions are proposals → votes → automatic execution. No CEO, no board, no corporate entity.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 New Business Models</div>
+        <div class="card-body">Protocols that generate revenue (trading fees, interest spreads) and distribute it directly to token holders. Value accrues to users, not just shareholders. Flips the Web2 model.</div>
+      </div>
+    </div>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The Platform Shift Analogy</strong>
+        <p>Bitcoin was TCP/IP — the foundational protocol. Ethereum was the introduction of the browser — suddenly anyone could build without understanding the underlying protocol. Every major platform shift (mainframe → PC → internet → mobile → cloud) created trillion-dollar companies. Smart contracts represent the next platform shift: the financial and ownership internet. Most of the companies that will define this decade haven't been built yet.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 3 Checkpoint</div>
+      <ul>
+        <li>What makes a smart contract different from regular software running on a server?</li>
+        <li>What is the EVM, and why does every node need to run it independently?</li>
+        <li>Explain gas in your own words. What problem does it solve? What is EIP-1559?</li>
+        <li>What is the difference between an EOA and a contract account?</li>
+        <li>Why did token standards (ERC-20) unlock so much value? What would DeFi look like without them?</li>
+        <li>Give a real example of a financial product that could be built as a smart contract that couldn't exist in TradFi.</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m2')">← Module 2</button>
+      <span style="color:var(--muted);font-size:13px">Module 3 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m4')">Module 4: Ecosystems →</button>
+    </div>
+  </div>
+
+</div><!-- end page-m3 -->
+
+
+<!-- ════════════════════════
+     MODULE 4 — ECOSYSTEMS
+════════════════════════ -->
+<div class="page" id="page-m4">
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 4 · Ecosystems & Competition</div>
+    <h2>Chain Wars: Ethereum, Solana,<br>and the Multi-Chain World</h2>
+    <p>Why do 500+ blockchains exist? Because they are making different technical bets. Your job as a founder is to understand those bets and choose the right battlefield for your product.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~45</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Architecture-Level</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s4-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">📐</div>
+      <div><h3>4.1 — Ethereum's Scaling Roadmap</h3><p>How Ethereum plans to be fast without sacrificing decentralization</p></div>
+    </div>
+
+    <p>Ethereum deliberately chose security + decentralization over scalability. At ~15 TPS on the base layer with $5–50 fees during congestion, it cannot serve a billion users. Vitalik's answer: don't scale L1 — scale via Layer 2, and use L1 only as a <strong>settlement and data availability layer</strong>.</p>
+
+    <h4>Layer 1 vs Layer 2: The Critical Distinction</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🏛️ Layer 1 (L1)</div>
+        <div class="card-body">The base blockchain. Handles final settlement and security. Ethereum, Bitcoin, Solana are L1s. Think of this as the foundational court system — you only go here to settle disputes or finalize high-stakes transactions.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚡ Layer 2 (L2)</div>
+        <div class="card-body">Systems built on top of L1 that inherit its security but process transactions faster and cheaper off-chain, then post compressed proofs back to L1. Think of this as a fast-lane on top of the court system.</div>
+      </div>
+    </div>
+
+    <h4>Rollups: The Core L2 Mechanism</h4>
+    <p>A rollup "rolls up" thousands of transactions into one batch, executes them off-chain, and posts a compressed summary to Ethereum. Users get Ethereum-level security at a fraction of the cost. Two competing architectures:</p>
+
+    <table class="compare-table">
+      <thead><tr><th>Type</th><th>How It Proves Validity</th><th>Finality</th><th>Trust Model</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Optimistic Rollup</strong></td>
+          <td>Assumes transactions are valid. Anyone can submit a "fraud proof" within a 7-day challenge window to reverse a bad batch.</td>
+          <td>~7 days to withdraw to L1 (optimistically fast, but challenge window)</td>
+          <td>Assume honest unless proven otherwise</td>
+          <td>Arbitrum, Optimism, Base</td>
+        </tr>
+        <tr>
+          <td><strong>ZK Rollup</strong></td>
+          <td>Generates a cryptographic zero-knowledge proof that mathematically proves all transactions in the batch are valid. No challenge window needed.</td>
+          <td>Minutes (proof verification is instant)</td>
+          <td>Mathematically proven — trustless</td>
+          <td>zkSync, StarkNet, Polygon zkEVM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>ZK Proofs: The Endgame</strong>
+        <p>Zero-knowledge proofs are one of the most important cryptographic breakthroughs of the 21st century. A ZK proof lets you prove a statement is true without revealing the underlying data. "I am over 18" without showing your ID. "This transaction is valid" without revealing the full computation. ZK rollups are technically superior to optimistic rollups — the bottleneck is engineering complexity and cost of proof generation, not the math. The industry is converging on ZK as the long-term L2 standard.</p>
+      </div>
+    </div>
+
+    <h4>Ethereum's Danksharding Roadmap</h4>
+    <div class="code-block">
+<span class="comment">// Ethereum's scaling milestones (simplified)</span>
+<span class="label">Phase 0 — The Merge (Sept 2022)</span>:
+  → PoW → PoS: energy usage -99.95%
+  → No scaling improvement, but set the foundation
+
+<span class="label">Phase 1 — EIP-4844 / Proto-Danksharding (March 2024)</span>:
+  → "Blobs" — cheap temporary data storage for L2s
+  → L2 transaction costs dropped <span class="value">10-100x overnight</span>
+  → Base (Coinbase's L2) fees: $0.001 per tx
+
+<span class="label">Phase 2 — Full Danksharding (2025–2026)</span>:
+  → 64+ data shards running in parallel
+  → Target: <span class="value">100,000+ TPS</span> across the rollup ecosystem
+  → Ethereum becomes a data availability backbone
+
+<span class="comment">// The Ethereum endgame:</span>
+<span class="comment">// L1 = settlement layer (slow, expensive, maximally secure)</span>
+<span class="comment">// L2s = execution layers (fast, cheap, inherit L1 security)</span>
+    </div>
+  </div>
+
+  <div class="section" id="s4-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">◎</div>
+      <div><h3>4.2 — Solana's Architecture</h3><p>The bet that hardware wins: monolithic scalability without L2 complexity</p></div>
+    </div>
+
+    <p>Solana made the opposite bet from Ethereum: instead of a modular stack, build one hyper-optimized chain that handles everything. The thesis — Moore's Law means hardware keeps getting cheaper and faster, so design a chain that can fully utilize modern hardware.</p>
+
+    <h4>Proof of History (PoH): Solana's Key Innovation</h4>
+    <p>The hardest part of a distributed system is agreeing on <em>time</em> — what happened first. Traditional consensus requires nodes to communicate timestamps. Solana's PoH creates a <strong>cryptographic clock</strong> baked into the blockchain itself.</p>
+
+    <div class="code-block">
+<span class="comment">// Proof of History: verifiable delay function</span>
+<span class="comment">// Each node runs a continuous SHA-256 hash chain:</span>
+hash_0 = SHA256(<span class="value">"genesis"</span>)
+hash_1 = SHA256(hash_0)
+hash_2 = SHA256(hash_1)
+...
+hash_N = SHA256(hash_N-1)
+
+<span class="comment">// Each hash proves time passed since the previous one</span>
+<span class="comment">// Validators can verify the ORDER of events without messaging each other</span>
+<span class="comment">// Result: Solana validators know the sequence of events</span>
+<span class="comment">// without the communication overhead of traditional consensus</span>
+
+<span class="comment">// Combined with Tower BFT (Solana's PoS consensus)</span>
+<span class="comment">// Result: ~400ms block times, 65,000 theoretical TPS</span>
+    </div>
+
+    <h4>Solana's Full Tech Stack</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🌀 Gulf Stream</div>
+        <div class="card-body">Forwards transactions to the next expected leader before the current block is confirmed. Eliminates the mempool. Reduces confirmation times significantly.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📡 Turbine</div>
+        <div class="card-body">Block propagation protocol. Breaks blocks into small packets and propagates them across a tree of validators in parallel — like BitTorrent for blockchain data.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">⚙️ Sealevel</div>
+        <div class="card-body">Solana's parallel transaction processing engine. Unlike EVM's sequential execution, Sealevel runs thousands of non-overlapping transactions simultaneously. Critical for performance.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🗜️ Cloudbreak</div>
+        <div class="card-body">Memory-mapped account database optimized for parallel reads/writes. Custom data structure that lets the runtime read and write to thousands of accounts simultaneously.</div>
+      </div>
+    </div>
+
+    <h4>Solana's Tradeoffs</h4>
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>The Centralization Cost</strong>
+        <p>Running a Solana validator requires ~$10,000+ in hardware (high-end CPU, 256–512GB RAM, fast NVMe SSD, gigabit internet). Compare to Ethereum's ~$500 setup. This hardware barrier concentrates validator sets. In 2022, Solana suffered 5+ major network outages — a problem Ethereum's base layer has never had. Decentralization is a spectrum, not a binary.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s4-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">🗺️</div>
+      <div><h3>4.3 — The Rest of the Ecosystem</h3><p>Cosmos, Avalanche, BNB, and the appchain thesis</p></div>
+    </div>
+
+    <table class="compare-table">
+      <thead><tr><th>Chain / Ecosystem</th><th>Core Architecture</th><th>Key Insight</th><th>Best For Building</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Cosmos / IBC</strong></td>
+          <td>Hub-and-spoke model. Each "zone" is a sovereign chain. Inter-Blockchain Communication (IBC) protocol connects them. Tendermint BFT consensus.</td>
+          <td>"Internet of blockchains" — application-specific chains (appchains) with shared security via Hub or Mesh Security.</td>
+          <td>Apps that need custom block logic, own validator set, or cross-chain communication (dYdX, Osmosis, Celestia)</td>
+        </tr>
+        <tr>
+          <td><strong>Avalanche</strong></td>
+          <td>Three-chain architecture (X-Chain, C-Chain, P-Chain). Subnets allow custom validator sets. Novel Avalanche consensus (repeated random sampling).</td>
+          <td>Subnets = create your own mini-blockchain with custom rules (gas token, KYC validators, etc.) while inheriting AVAX security.</td>
+          <td>Institutional DeFi, gaming, enterprise chains needing compliance controls</td>
+        </tr>
+        <tr>
+          <td><strong>Base (Coinbase)</strong></td>
+          <td>Optimistic rollup on Ethereum (OP Stack). Coinbase-operated sequencer. Full EVM compatibility.</td>
+          <td>Distribution play — Coinbase has 100M+ verified users. Direct on-ramp from Coinbase account to Base ecosystem.</td>
+          <td>Consumer apps that need easy onboarding, US-market focus, Coinbase distribution</td>
+        </tr>
+        <tr>
+          <td><strong>BNB Chain</strong></td>
+          <td>EVM-compatible, Proof of Staked Authority (21 validators). Binance-operated. Very high TPS, low fees.</td>
+          <td>Centralized enough to be fast and cheap. Massive user base via Binance exchange. Dominant in retail DeFi by volume in Asia.</td>
+          <td>Retail-focused apps, BSC DeFi ecosystem, Asia-market products</td>
+        </tr>
+        <tr>
+          <td><strong>Celestia</strong></td>
+          <td>Modular blockchain — only handles data availability (DA), not execution or settlement. Other chains plug in for DA.</td>
+          <td>The most important new primitive: separating DA from execution means rollups can use cheap Celestia DA instead of expensive Ethereum DA. Enables cheap appchains.</td>
+          <td>Rollup developers needing cheap DA. Foundation-layer infrastructure play.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The Appchain Thesis</strong>
+        <p>The biggest architectural trend right now: instead of building a dApp on a shared chain and competing for blockspace, build your own chain with your own blockspace. dYdX moved from Ethereum to its own Cosmos chain — it now captures 100% of transaction fees instead of paying them to Ethereum validators. As tooling matures (OP Stack, Arbitrum Orbit, Cosmos SDK), the cost of launching a chain approaches the cost of launching a protocol. This will define the next 5 years of crypto infrastructure.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s4-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">🧭</div>
+      <div><h3>4.4 — How to Choose a Chain as a Founder</h3><p>A decision framework, not a popularity contest</p></div>
+    </div>
+
+    <p>The wrong question: "Which chain is best?" The right question: "Which chain is best <em>for this specific product and go-to-market</em>?" Here is the framework:</p>
+
+    <div class="code-block">
+<span class="label">Step 1: Where is your user?</span>
+  US retail → Base (Coinbase distribution)
+  Global crypto-native → Ethereum / Arbitrum / Solana
+  Asia retail → BNB Chain
+  Institutional → Avalanche / private subnet
+
+<span class="label">Step 2: What does your app need?</span>
+  High-frequency, cheap txns → Solana or L2
+  Composability with DeFi → Ethereum ecosystem (Arbitrum, Base)
+  Custom tokenomics / own gas token → Cosmos appchain
+  Max decentralization / censorship resistance → Ethereum L1
+
+<span class="label">Step 3: What is your developer stack?</span>
+  Know Solidity → EVM chains (90% of talent pool)
+  Want Rust → Solana
+  Want Go/Rust + own chain → Cosmos SDK
+  Want TypeScript + ZK → StarkNet / zkSync
+
+<span class="label">Step 4: What is your fundraising context?</span>
+  VC-backed → Ethereum ecosystem (most liquidity, exits)
+  Community-led → Solana (better retail narrative)
+  Appchain play → Cosmos / Avalanche ecosystems
+
+<span class="comment">// The honest answer for most founders in 2024–2025:</span>
+<span class="comment">// Start on Base or Arbitrum (EVM, cheap, Ethereum security)</span>
+<span class="comment">// Graduate to appchain if/when product-market fit is proven</span>
+    </div>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 4 Checkpoint</div>
+      <ul>
+        <li>What is the difference between an Optimistic Rollup and a ZK Rollup? Which is "better" and why isn't it obvious?</li>
+        <li>Explain Proof of History in your own words. What problem does it solve?</li>
+        <li>What is Sealevel and why does parallel execution matter?</li>
+        <li>What is the "appchain thesis" and why is dYdX's move to Cosmos a real-world example?</li>
+        <li>If you were building a consumer payments app targeting US users, which chain would you choose and why?</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m3')">← Module 3</button>
+      <span style="color:var(--muted);font-size:13px">Module 4 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m5')">Module 5: Tokenomics →</button>
+    </div>
+  </div>
+</div><!-- end page-m4 -->
+
+
+<!-- ════════════════════════
+     MODULE 5 — TOKENOMICS
+════════════════════════ -->
+<div class="page" id="page-m5">
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 5 · Tokenomics</div>
+    <h2>Supply, Demand, Incentives:<br>The Science of Token Value</h2>
+    <p>Most tokens fail not because of bad technology, but bad economic design. This is the module most founders skip — and it's why most projects die. Learn to design token systems that align incentives and create durable value.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~50</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Economic Design</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s5-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">📊</div>
+      <div><h3>5.1 — Supply Mechanics</h3><p>How token supply is structured determines everything downstream</p></div>
+    </div>
+
+    <p>Before a single token is sold or distributed, a set of supply rules gets written into the smart contract. These rules — the total supply, emission schedule, and burn mechanisms — form the "monetary policy" of your token. Unlike a central bank, <strong>these rules are often immutable after deployment.</strong> Get them wrong, and no amount of marketing saves you.</p>
+
+    <h4>The Four Supply Models</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔒 Fixed Supply</div>
+        <div class="card-body">Hard cap, minted once. No new tokens ever. Maximum scarcity. Bitcoin (21M), Uniswap's UNI (1B), most governance tokens. <em>Risk</em>: no way to reward future contributors without diluting early holders.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📈 Inflationary</div>
+        <div class="card-body">New tokens continuously minted, usually to reward validators/stakers. Ethereum (mild inflation offset by burns), Cosmos ATOM (~7% annual). <em>Risk</em>: inflation is a tax on holders who don't stake — drives selling pressure.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔥 Deflationary / Burn</div>
+        <div class="card-body">Tokens destroyed as the protocol is used. ETH (EIP-1559), BNB (quarterly burns). Creates buy pressure — more usage = less supply. <em>Risk</em>: deflation can discourage spending if users expect price to rise.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔄 Rebase</div>
+        <div class="card-body">Supply algorithmically adjusts to target a price (like AMPL) or percent ownership. Every wallet's balance changes proportionally. Mathematically clever. <em>Risk</em>: deeply confusing to users, psychological discomfort when balance shrinks.</div>
+      </div>
+    </div>
+
+    <h4>The Token Allocation: Where the Bodies Are Buried</h4>
+    <p>The distribution of initial supply is arguably the most important political decision in a crypto project. Every percentage point given to insiders is a percentage point of eventual sell pressure against the community.</p>
+
+    <div class="code-block">
+<span class="comment">// Typical token allocation breakdown</span>
+<span class="label">Healthy distribution</span> (rough benchmarks, 2024):
+  Team + advisors:     <span class="value">15–20%</span>  <span class="comment">// vested 4yr cliff 1yr</span>
+  Investors (VC):      <span class="value">15–20%</span>  <span class="comment">// vested 3-4yr cliff 1yr</span>
+  Ecosystem/Treasury:  <span class="value">25–35%</span>  <span class="comment">// community grants, ops</span>
+  Community/Airdrop:   <span class="value">15–25%</span>  <span class="comment">// early users, LPs</span>
+  Protocol Rewards:    <span class="value">10–20%</span>  <span class="comment">// ongoing emissions</span>
+
+<span class="label">Red flags in allocation</span>:
+  Team + insiders > 40%     → <span class="danger">too insider-heavy, likely dump</span>
+  No lockup/vesting         → <span class="danger">founders can sell day 1</span>
+  "Foundation" with no DAO  → <span class="danger">centralized control disguised</span>
+  Community < 10%           → <span class="danger">community is exit liquidity</span>
+    </div>
+
+    <h4>Vesting & Cliff Schedules: The Ticking Clock</h4>
+    <p>Vesting means tokens are released gradually over time. A "cliff" means none vest until a specific date. This aligns long-term incentives. <strong>Unlock events are the single biggest price risk factor that most retail investors ignore.</strong></p>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>The Unlock Cliff Reality</strong>
+        <p>A project raises $50M at $0.10/token. Investors get 500M tokens with a 1-year cliff + 3-year linear vesting. On cliff date, 125M tokens unlock simultaneously. If price is $1.00, those investors are sitting on $125M of profit. They have every rational incentive to sell. Check tokenterminal.com or token.unlocks.app for any project's unlock schedule before investing or building in its ecosystem.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s5-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">⚖️</div>
+      <div><h3>5.2 — How Tokens Actually Gain Value</h3><p>The mechanics of value accrual — not hype, but real economic gravity</p></div>
+    </div>
+
+    <p>The most dangerous lie in crypto: "the token has value because the project is good." That is not a mechanism. <strong>A token gains value only if there is a specific, binding mechanism that causes economic demand to flow into the token.</strong> Here are the legitimate ones:</p>
+
+    <h4>Value Accrual Mechanisms (Ranked by Durability)</h4>
+    <table class="compare-table">
+      <thead><tr><th>Mechanism</th><th>How It Works</th><th>Durability</th><th>Real Example</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Fee Capture / Cash Flow</strong></td>
+          <td>Protocol revenue is distributed to token holders or used to buy back + burn tokens. Token = share in a cash-flowing business.</td>
+          <td><span class="badge green">Highest</span></td>
+          <td>GMX: 30% of trading fees → GLP stakers. Real yield, real demand.</td>
+        </tr>
+        <tr>
+          <td><strong>Required for Protocol Use</strong></td>
+          <td>You must hold/spend the token to use the protocol. Token is the "gas" for a specific ecosystem.</td>
+          <td><span class="badge green">High</span></td>
+          <td>ETH (gas), BNB (discounted trading), LINK (oracle payment)</td>
+        </tr>
+        <tr>
+          <td><strong>Governance + Real Power</strong></td>
+          <td>Token holders control treasury, parameters, upgrades. Only valuable if governance controls something valuable.</td>
+          <td><span class="badge yellow">Medium</span></td>
+          <td>MKR (controls Maker protocol), UNI (fee switch vote)</td>
+        </tr>
+        <tr>
+          <td><strong>Staking / Collateral</strong></td>
+          <td>Token must be staked as collateral to participate (validators, liquidity). Removes circulating supply, creates scarcity.</td>
+          <td><span class="badge yellow">Medium</span></td>
+          <td>ETH (validator stake), AAVE (safety module)</td>
+        </tr>
+        <tr>
+          <td><strong>Emission Incentives Alone</strong></td>
+          <td>Token is printed and given to liquidity providers/users as reward. Value depends entirely on continued farming demand.</td>
+          <td><span class="badge red">Lowest</span></td>
+          <td>Most DeFi 2019–2021. Hyperinflation → death spiral → $0.0001</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>The Token Velocity Problem</h4>
+    <p>Even with good mechanics, there is a deep economic problem that kills many "utility" tokens: the <strong>velocity problem</strong>. If users acquire a token, use it immediately, and dump it, the token doesn't hold value even if there's constant demand. High velocity = low price.</p>
+
+    <div class="code-block">
+<span class="comment">// The velocity problem (simplified Fisher equation)</span>
+Market Cap = (Total Value Transacted) / Velocity
+
+<span class="comment">// Example: $100M in protocol transactions per year</span>
+If velocity = 1  (users hold token 1 year avg):  Market Cap = <span class="value">$100M</span>
+If velocity = 10 (users hold token 1 month avg):  Market Cap = <span class="value">$10M</span>
+If velocity = 100 (users hold for 3 days avg):    Market Cap = <span class="value">$1M</span>
+
+<span class="comment">// Solutions to the velocity problem:</span>
+→ Staking with meaningful rewards (locks supply)
+→ Fee discounts for holding (buy and hold incentive)
+→ Governance power over valuable treasury (hold to vote)
+→ Collateral requirements (must hold to use DeFi features)
+    </div>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The "Fat Protocol" Thesis</strong>
+        <p>In Web2, value accrues to applications (Google, Facebook), not infrastructure (TCP/IP). Joel Monegro's "Fat Protocol" thesis argues crypto inverts this: value accrues to the protocol layer (ETH, SOL) rather than the app layer, because protocol tokens are the medium of exchange for app-layer activity. This thesis is why infrastructure rounds in crypto are often more lucrative than applications. As a founder, ask: am I building infrastructure that captures value, or an app that creates value for a protocol I don't own?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s5-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">💧</div>
+      <div><h3>5.3 — Liquidity: The Invisible Infrastructure</h3><p>Why a token with no liquidity is worthless, and how to bootstrap it</p></div>
+    </div>
+
+    <p>Liquidity is the ability to buy or sell an asset without moving the price. Without liquidity, your token is theoretical — no one can enter or exit positions of meaningful size. <strong>Liquidity is the infrastructure your token needs before it can function as money.</strong></p>
+
+    <h4>Market Depth and Price Impact</h4>
+    <div class="code-block">
+<span class="comment">// Why liquidity depth matters more than price</span>
+Token A: Price $1.00, Total Liquidity: <span class="value">$100,000</span>
+  → A $10,000 buy = ~10% price impact → price jumps to $1.10
+  → Whales cannot enter/exit without manipulating price
+  → Retail sees volatility and avoids
+
+Token B: Price $1.00, Total Liquidity: <span class="value">$10,000,000</span>
+  → A $10,000 buy = ~0.1% price impact → price barely moves
+  → Institutions can build positions
+  → Stable price signal attracts more holders
+    </div>
+
+    <h4>Liquidity Bootstrapping Methods</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🏦 Protocol-Owned Liquidity (POL)</div>
+        <div class="card-body">Project treasury owns its own liquidity in AMM pools, rather than renting it from mercenary LPs. Pioneered by OlympusDAO. Stable base liquidity that doesn't leave when incentives end.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Liquidity Mining</div>
+        <div class="card-body">Pay LPs in your token to provide liquidity. Works short-term but attracts mercenary capital that leaves when rewards end. Must transition to sustainable fee revenue.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎪 LBP (Liquidity Bootstrapping Pool)</div>
+        <div class="card-body">Launch token via Balancer LBP — starts with high token weight (90%), gradually shifts to 50/50. Prevents bots from front-running the entire launch. Fair price discovery mechanism.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🤝 Market Maker Agreements</div>
+        <div class="card-body">Pay professional market makers (Wintermute, GSR, Amber) to provide CEX liquidity. Standard for any token listing on Binance/OKX. Typically loan tokens + fee arrangement.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s5-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(255,77,109,0.1);">📉</div>
+      <div><h3>5.4 — Tokenomics Case Studies</h3><p>What worked, what failed, and exactly why</p></div>
+    </div>
+
+    <table class="compare-table">
+      <thead><tr><th>Token</th><th>Design</th><th>Outcome</th><th>Lesson</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>$OHM (OlympusDAO)</strong></td>
+          <td>(3,3) game theory, protocol-owned liquidity, 8,000% APY staking rewards</td>
+          <td>Peak $1,400 → current ~$15. Hyperinflationary collapse when new entrants stopped exceeding token emissions.</td>
+          <td><span class="badge red">Lesson</span> APY funded by inflation is Ponzi math. Sustainable yield must come from real revenue, not printing.</td>
+        </tr>
+        <tr>
+          <td><strong>$UNI (Uniswap)</strong></td>
+          <td>1B fixed supply, retroactive airdrop to all historical users, governance control over fee switch</td>
+          <td>Consistent top-20 token. Strong brand. Fee switch still not activated — governance gridlock.</td>
+          <td><span class="badge yellow">Lesson</span> Good distribution builds loyalty. But governance without cash flow creates "value without value accrual."</td>
+        </tr>
+        <tr>
+          <td><strong>$GMX</strong></td>
+          <td>Real yield — 30% of protocol fees to stakers in ETH/AVAX (not GMX tokens)</td>
+          <td>Bear market 2022–23: most DeFi down 90%+, GMX held value. Users stayed for real income.</td>
+          <td><span class="badge green">Lesson</span> Real yield in blue-chip assets (ETH) is one of the most powerful retention mechanics in DeFi.</td>
+        </tr>
+        <tr>
+          <td><strong>$LUNA / $UST</strong></td>
+          <td>Algorithmic stablecoin backed by LUNA. Anchor protocol paid 20% "yield" on UST deposits.</td>
+          <td>Collapsed entirely in 72 hours, May 2022. $40B destroyed. Death spiral: UST depeg → LUNA minted → hyperinflation → trust gone.</td>
+          <td><span class="badge red">Lesson</span> 20% yield with no real revenue source = time bomb. Algorithmic stablecoins have a fundamental reflexivity problem.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 5 Checkpoint</div>
+      <ul>
+        <li>What are the four supply models? Give a real token example of each.</li>
+        <li>Why are unlock events dangerous? How would you analyze a project's unlock schedule before investing?</li>
+        <li>Explain the token velocity problem. What is one mechanism to reduce velocity?</li>
+        <li>What distinguishes "real yield" from "emission-based yield"? Why does it matter for sustainability?</li>
+        <li>Design a rough tokenomics framework for a hypothetical DeFi lending protocol. What would you allocate to the team, community, and treasury?</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m4')">← Module 4</button>
+      <span style="color:var(--muted);font-size:13px">Module 5 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m6')">Module 6: DeFi →</button>
+    </div>
+  </div>
+</div><!-- end page-m5 -->
+
+
+<!-- ════════════════════════
+     MODULE 6 — DeFi
+════════════════════════ -->
+<div class="page" id="page-m6">
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 6 · DeFi & Real Use Cases</div>
+    <h2>Decentralized Finance:<br>The Financial Internet in Code</h2>
+    <p>DeFi rebuilt the entire traditional financial stack — lending, trading, derivatives — in open-source smart contracts. Understanding how each primitive works mechanically is essential for building in this space or evaluating it as an investor.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~55</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Mechanic-Level</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s6-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">🔄</div>
+      <div><h3>6.1 — Automated Market Makers (AMMs)</h3><p>How Uniswap replaced order books with a math formula</p></div>
+    </div>
+
+    <p>Traditional exchanges use an <strong>order book</strong> — a list of buy and sell orders waiting to be matched. This requires market makers (usually institutions) to actively post bids and asks. Uniswap replaced this with a <em>constant product formula</em>. No order book. No market maker. Just math and liquidity providers.</p>
+
+    <h4>The x * y = k Formula</h4>
+    <div class="code-block">
+<span class="comment">// Uniswap V2: Constant Product AMM</span>
+x * y = k
+
+Where:
+  x = reserve of Token A (e.g., ETH)
+  y = reserve of Token B (e.g., USDC)
+  k = constant (never changes)
+
+<span class="comment">// Example: Pool has 100 ETH and 200,000 USDC</span>
+x = 100 ETH,  y = 200,000 USDC,  k = 20,000,000
+
+<span class="comment">// You want to buy 10 ETH. How much USDC do you pay?</span>
+New x must = 90 (pool loses 10 ETH to you)
+90 * new_y = 20,000,000
+new_y = 222,222 USDC
+
+<span class="comment">// You must ADD: 222,222 - 200,000 = 22,222 USDC</span>
+<span class="comment">// Price per ETH: 22,222 / 10 = $2,222 (vs initial $2,000)</span>
+<span class="comment">// Price impact: larger purchase = worse price (the "slippage")</span>
+    </div>
+
+    <h4>Impermanent Loss: The LP's Hidden Risk</h4>
+    <p>Liquidity providers (LPs) deposit equal values of both tokens and earn trading fees. But there is a hidden risk called <strong>impermanent loss</strong> — if the price ratio of the tokens changes, LPs end up with less total value than if they had just held the tokens.</p>
+
+    <div class="code-block">
+<span class="comment">// Impermanent Loss example</span>
+You deposit: 1 ETH + 2,000 USDC (ETH = $2,000, total: $4,000)
+
+ETH price doubles to $4,000. Arbitrageurs rebalance the pool.
+Your position becomes: ~0.707 ETH + ~2,828 USDC
+
+Value if held:          1 ETH × $4,000 + $2,000   = <span class="value">$6,000</span>
+Value as LP:            0.707 × $4,000 + $2,828    = <span class="value">$5,656</span>
+Impermanent Loss:       ($6,000 - $5,656) / $6,000 = <span class="value">~5.7%</span>
+
+<span class="comment">// IL is "impermanent" only if price returns to entry ratio</span>
+<span class="comment">// If price stays diverged, loss becomes permanent when you exit</span>
+<span class="comment">// LPs must earn enough fees to offset IL to be profitable</span>
+    </div>
+
+    <h4>Uniswap V3: Concentrated Liquidity</h4>
+    <p>V3 allows LPs to concentrate their liquidity within a specific price range, rather than across the entire curve from $0 to ∞. An LP who believes ETH will trade between $1,800 and $2,200 can put all their capital in that range — earning 10–100x more fees per dollar deployed, as long as the price stays in range.</p>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>AMMs as a Business</strong>
+        <p>Uniswap processed over $1 trillion in trading volume in 2023. At a 0.05–1% fee, it generated billions in fees for LPs — with zero human market makers, zero trading desks, zero compliance officers. It runs on ~10 smart contracts. This is what "DeFi as a business" looks like. The entire NYSE employs 3,000+ people to do what Uniswap does in code.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s6-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">🏦</div>
+      <div><h3>6.2 — Lending & Borrowing Protocols</h3><p>AAVE, Compound, and the mechanics of on-chain credit</p></div>
+    </div>
+
+    <p>Decentralized lending protocols let you deposit assets and earn interest, or borrow against your deposits. No credit score, no identity check — only collateral. The protocol enforces repayment through <em>automatic liquidation</em>, not courts.</p>
+
+    <h4>How Over-Collateralized Lending Works</h4>
+    <div class="code-block">
+<span class="comment">// AAVE lending example</span>
+<span class="label">Supply</span>: You deposit 10 ETH ($20,000) as collateral
+  → You receive "aETH" tokens (interest-bearing receipt)
+  → Your 10 ETH earns ~2–5% supply APY
+
+<span class="label">Borrow</span>: You borrow $12,000 USDC (60% LTV = Loan-to-Value)
+  → You pay ~5–8% borrow APY
+  → You have $12,000 USDC to deploy elsewhere
+
+<span class="label">Liquidation threshold</span>: 82.5% (for ETH)
+  → If collateral value drops until LTV exceeds 82.5%...
+  → ETH price drops from $2,000 → ~$1,450
+  → Liquidators can repay your debt and take your ETH
+  → They receive a 5–10% liquidation bonus as incentive
+
+<span class="comment">// Why over-collateralization?</span>
+<span class="comment">// No credit score, no KYC → must lock MORE than you borrow</span>
+<span class="comment">// Solves default risk through math, not trust</span>
+    </div>
+
+    <h4>Interest Rate Models: Supply and Demand for Capital</h4>
+    <p>DeFi lending protocols use algorithmic interest rates based on <strong>utilization rate</strong> — what percentage of deposited assets are currently borrowed. When utilization is high (scarce liquidity), rates rise to attract more deposits and discourage borrowing. When utilization is low, rates fall.</p>
+
+    <div class="diagram">
+      <div class="diagram-label">Interest Rate Curve (AAVE-style)</div>
+      <div class="diagram-row">
+        <div class="diagram-box">0% Utilization<br><span style="font-size:10px">Rate: 0.5% APY</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight2">80% "Kink" Point<br><span style="font-size:10px">Rate: 4% APY (target)</span></div>
+        <div class="diagram-arrow">→</div>
+        <div class="diagram-box highlight3">100% Utilization<br><span style="font-size:10px">Rate: 150%+ APY</span></div>
+      </div>
+      <div style="margin-top:12px;font-size:11px;color:var(--muted)">The "kink" is the target utilization. Above it, rates spike sharply to prevent the pool from being fully drained (which would prevent withdrawals).</div>
+    </div>
+
+    <h4>Flash Loans: Uncollateralized Borrowing in One Transaction</h4>
+    <p>One of DeFi's most mind-bending primitives: you can borrow any amount with <em>zero collateral</em>, as long as you repay within the same transaction block. If you don't repay, the entire transaction reverts as if it never happened.</p>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Flash Loan Use Cases</strong>
+        <p>Legitimate uses: arbitrage (borrow $10M, buy ETH cheap on exchange A, sell high on exchange B, repay loan, pocket difference — all in one block), liquidations, collateral swaps. Flash loans have also been used in some of DeFi's largest exploits — enabling attackers to briefly control massive capital to manipulate price oracles. The tool is neutral; the actor determines its impact.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s6-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">🌾</div>
+      <div><h3>6.3 — Yield, Staking & Risk</h3><p>Real yield vs. emission yield, and how to evaluate DeFi risk honestly</p></div>
+    </div>
+
+    <h4>The Yield Taxonomy</h4>
+    <table class="compare-table">
+      <thead><tr><th>Yield Type</th><th>Source</th><th>Sustainable?</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Real Yield</strong></td>
+          <td>Protocol earns revenue (trading fees, interest spreads) → distributed to stakers in ETH/USDC/BTC</td>
+          <td><span class="badge green">Yes</span></td>
+          <td>GMX (30% fees → stakers), Uniswap LPs, Maker (DSR from RWA income)</td>
+        </tr>
+        <tr>
+          <td><strong>Emission Yield</strong></td>
+          <td>Protocol mints its own token and gives to liquidity providers. APY is denominated in the token being inflated.</td>
+          <td><span class="badge yellow">Short-term only</span></td>
+          <td>Sushiswap (2020), Curve incentives, most DeFi 2.0 projects</td>
+        </tr>
+        <tr>
+          <td><strong>Staking Yield</strong></td>
+          <td>Lock tokens in validator set or safety module; earn inflation + slashing insurance premiums</td>
+          <td><span class="badge yellow">Depends on inflation rate</span></td>
+          <td>ETH staking (~3–4% APY), ATOM, SOL</td>
+        </tr>
+        <tr>
+          <td><strong>RWA Yield</strong></td>
+          <td>On-chain tokens backed by real-world assets (T-bills, real estate loans) pass through TradFi yield</td>
+          <td><span class="badge green">Yes (backed by TradFi)</span></td>
+          <td>USDY (Ondo), stUSDT, Maker's DAI (backed by T-bills)</td>
+        </tr>
+        <tr>
+          <td><strong>Ponzi Yield</strong></td>
+          <td>New depositor money funds existing depositor "yield." No underlying revenue. Pure reflexivity.</td>
+          <td><span class="badge red">No</span></td>
+          <td>Anchor Protocol (20% "stable" yield on UST → collapsed)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>The DeFi Risk Stack</h4>
+    <p>Every DeFi position you take carries a stack of independent risks. Yield is compensation for bearing these risks. If the yield doesn't adequately compensate all layers of risk, you're being underpaid.</p>
+
+    <div class="code-block">
+<span class="comment">// Risk layers in a typical DeFi yield position</span>
+<span class="label">Layer 1: Smart Contract Risk</span>
+  Code has bugs → exploited → funds drained
+  Mitigations: audits (Certik, Trail of Bits), bug bounties,
+               time-in-market (older = more battle-tested)
+
+<span class="label">Layer 2: Oracle Risk</span>
+  Price feeds manipulated → incorrect liquidations
+  Chainlink oracles are ~99.9% reliable, but not 100%
+  Flash loan attacks often exploit oracle manipulation
+
+<span class="label">Layer 3: Governance Risk</span>
+  Malicious governance proposal passes → treasury drained
+  "Governance attacks" — buy enough token to pass bad proposal
+  Beanstalk: $182M stolen via governance attack (2022)
+
+<span class="label">Layer 4: Liquidity Risk</span>
+  In a crisis, everyone withdraws at once → bank run
+  Illiquid underlying positions → cannot honor withdrawals
+
+<span class="label">Layer 5: Regulatory Risk</span>
+  Protocol gets classified as unregistered security
+  Front-end shut down (users can still use contracts directly)
+  Tornado Cash sanctions: OFAC blocked addresses (2022)
+
+<span class="label">Layer 6: Counterparty Risk (in "DeFi")</span>
+  Many "DeFi" protocols have admin keys, upgradeable proxies,
+  multisigs controlled by 3 founders → not actually decentralized
+    </div>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>DeFi as a Product Category</strong>
+        <p>If you're building in DeFi, your product is not just the feature — it's the risk profile. Users pay for yield by accepting risk. Your job as a founder is to minimize risk at every layer while maximizing real yield. The protocols that will dominate the next decade are those that make "DeFi-grade security" feel like "TradFi-grade ease-of-use." That gap is the entire business opportunity.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s6-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">🔗</div>
+      <div><h3>6.4 — Composability: The DeFi Superpower</h3><p>How money legos create new products no single team could build alone</p></div>
+    </div>
+
+    <p>Composability is the property where any DeFi protocol can call any other DeFi protocol's smart contract functions, permissionlessly, in the same transaction. This is what makes DeFi structurally different from TradFi — not just more efficient, but enabling categories of products that literally cannot exist in a permissioned system.</p>
+
+    <div class="callout analogy">
+      <div class="callout-icon">🧱</div>
+      <div class="callout-body">
+        <strong>Money Legos in Practice</strong>
+        <p>Yearn Finance doesn't build its own lending protocol — it calls AAVE. It doesn't build its own trading — it calls Uniswap. It doesn't build its own stablecoin — it uses USDC. Yearn is purely the strategy layer that optimizes across all these primitives. This is a product that cannot exist in TradFi without banking licenses in every jurisdiction for every component. In DeFi, it took one developer (Andre Cronje) a weekend to build v1.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 6 Checkpoint</div>
+      <ul>
+        <li>Walk through the x*y=k formula with a concrete example. What causes price impact?</li>
+        <li>What is impermanent loss? When does it become permanent? When is being an LP still profitable?</li>
+        <li>How do AAVE's interest rates automatically respond to market conditions?</li>
+        <li>What is a flash loan and what makes it technically possible within a single transaction?</li>
+        <li>Name the five layers of DeFi risk. For a protocol you use regularly, identify its biggest risk layer.</li>
+        <li>What is the difference between "real yield" and "emission yield"? Why did most DeFi Summer 2021 yields collapse?</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m5')">← Module 5</button>
+      <span style="color:var(--muted);font-size:13px">Module 6 of 7</span>
+      <button class="btn primary" onclick="showPage('page-m7')">Module 7: Founder Thinking →</button>
+    </div>
+  </div>
+</div><!-- end page-m6 -->
+
+
+<!-- ════════════════════════
+     MODULE 7 — FOUNDER THINKING
+════════════════════════ -->
+<div class="page" id="page-m7">
+  <div class="hero">
+    <div class="hero-tag">⬡ Module 7 · Advanced / Founder Thinking</div>
+    <h2>Design, Launch, Win:<br>Thinking at the Protocol Level</h2>
+    <p>This is where everything you've learned becomes a weapon. Token design, failure patterns, community mechanics, legal structure, fundraising — the complete mental model of a crypto founder.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">4</span><span class="lbl">Core Topics</span></div>
+      <div class="hero-stat"><span class="val">~60</span><span class="lbl">Min Read</span></div>
+      <div class="hero-stat"><span class="val">Depth</span><span class="lbl">Founder-Level</span></div>
+    </div>
+  </div>
+
+  <div class="section" id="s7-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">🎯</div>
+      <div><h3>7.1 — Token vs. No Token</h3><p>The most important decision you will make — and most founders get it wrong</p></div>
+    </div>
+
+    <p>The most dangerous assumption in crypto is "we need a token." Tokens are powerful but expensive — in legal cost, engineering complexity, regulatory risk, and community management. <strong>You should only have a token if the token is necessary to the protocol's function, not for fundraising.</strong></p>
+
+    <h4>The Token Decision Framework</h4>
+    <div class="code-block">
+<span class="comment">// Ask these questions before launching a token</span>
+
+<span class="label">1. Does the network require a native asset to function?</span>
+   ETH needed for gas → YES, token necessary
+   "Our app lets people trade widgets" → probably NO
+
+<span class="label">2. Does decentralization require token governance?</span>
+   Protocol controls billions in user funds → maybe YES
+   Your app has 200 users and you're still building → NO
+
+<span class="label">3. Can you bootstrap liquidity without a token?</span>
+   Revenue-share, grants, equity → try these first
+   Token as pure incentive = usually emission death spiral
+
+<span class="label">4. What is your regulatory exposure?</span>
+   Token with profit expectations + passive income = security
+   Pure utility, actively used = better legal footing
+   "Points" programs pre-token = increasingly used workaround
+
+<span class="comment">// The honest rule of thumb:</span>
+<span class="comment">// If you're asking "how do we add a token?" instead of</span>
+<span class="comment">// "our protocol needs this token to work" → don't launch a token yet</span>
+    </div>
+
+    <h4>Types of Tokens and Their Legal Risk</h4>
+    <table class="compare-table">
+      <thead><tr><th>Token Type</th><th>Function</th><th>SEC Risk</th><th>Examples</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Utility Token</strong></td>
+          <td>Used to access protocol functions (gas, fee payment, gating)</td>
+          <td><span class="badge yellow">Medium</span> — depends on launch and expectations</td>
+          <td>ETH, BNB, LINK</td>
+        </tr>
+        <tr>
+          <td><strong>Governance Token</strong></td>
+          <td>Voting rights on protocol parameters. No explicit financial return.</td>
+          <td><span class="badge yellow">Medium</span> — UNI was deemed a security by some legal analysis</td>
+          <td>UNI, COMP, AAVE</td>
+        </tr>
+        <tr>
+          <td><strong>Security Token / RWA</strong></td>
+          <td>Represents equity, debt, or real-world asset. Dividend-like returns.</td>
+          <td><span class="badge red">High</span> — explicitly a security, needs registration</td>
+          <td>tokenized T-bills, Ondo, RealT</td>
+        </tr>
+        <tr>
+          <td><strong>Stablecoin</strong></td>
+          <td>Pegged to fiat. Medium of exchange, store of value.</td>
+          <td><span class="badge yellow">Emerging regulation</span> — MiCA in EU, stablecoin bill in US</td>
+          <td>USDC, DAI, USDT</td>
+        </tr>
+        <tr>
+          <td><strong>Meme / Pure Speculation</strong></td>
+          <td>No utility. Value entirely from community belief and trading.</td>
+          <td><span class="badge green">Low</span> (ironically) — no profit expectation from issuer</td>
+          <td>DOGE, SHIB, PEPE</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout critical">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-body">
+        <strong>The Howey Test: Your Legal North Star</strong>
+        <p>A token is a security if it: (1) involves an investment of money, (2) in a common enterprise, (3) with an expectation of profits, (4) from the efforts of others. Most crypto tokens fail at least part 3 and 4. The SEC has sued Ripple, Coinbase, Binance, and dozens of founders under this test. Get legal counsel from a crypto-specialized firm (Fenwick, Cooley, DLx Law) before any public token sale.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s7-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(255,77,109,0.1);">💀</div>
+      <div><h3>7.2 — How Projects Die</h3><p>The 8 failure patterns that kill 95% of crypto projects</p></div>
+    </div>
+
+    <p>The crypto graveyard is enormous. Understanding failure patterns is more valuable than studying success — because failures are more common and their causes are more diagnosable.</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">1</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Hyperinflationary Tokenomics</h5>
+          <p>Rewards funded by emissions outpace real demand. 10,000% APY in your own token = 10,000% annual dilution. Every week, more tokens to sell. Supply overwhelms demand. Price → $0. OHM, TIME, most DeFi 2.0 tokens.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">2</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>VC Cliff Dump</h5>
+          <p>Institutional investors bought at $0.05 with a 1-year cliff. Token lists at $5.00. On day 366, cliff unlocks. Investors have 100x returns. They sell. Price collapses. Retail, who bought at $4–5, are destroyed. This is not accidental — it is the structure of most VC-backed token launches.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">3</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Rug Pull</h5>
+          <p>Deliberate exit scam. Founders raise funds, create hype, then drain the treasury and disappear. Classic pattern: anonymous team, unaudited contracts, liquidity not locked, 90% insider allocation, promise of revolutionary tech. The crypto industry loses billions to rugs annually.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">4</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Smart Contract Exploit</h5>
+          <p>Bug in deployed code drained by hackers. Reentrancy (The DAO, $60M), flash loan oracle manipulation (many protocols), access control errors, integer overflow. An unaudited protocol holding $100M is an invitation. The Ronin hack ($625M), Poly Network ($610M), Wormhole ($320M) — all code bugs.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">5</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>No Real Utility / Product-Market Fit</h5>
+          <p>Token exists. Protocol exists. Users don't. A blockchain for supply chain, voting, or "digital identity" that nobody uses. TVL is fake (founders LP-ing their own treasury). Monthly active users: 23. The product solves a problem nobody has or solves it worse than existing alternatives.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">6</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Regulatory Shutdown</h5>
+          <p>SEC issues a Wells Notice. DOJ freezes founder assets. CFTC classifies the token as a commodity future. Without proper legal structure and jurisdiction choices, a successful protocol can be shut down at the moment of its greatest success. BitMEX, Binance, FTX all learned this.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">7</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Governance Attack</h5>
+          <p>Attacker acquires majority governance tokens (via flash loan or gradual accumulation) and passes a malicious proposal. Beanstalk Protocol: attacker flash-loaned $1B+ in governance tokens, passed a proposal to send $182M to their own address, repaid the flash loan. All in one transaction.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(255,77,109,0.15);border:1px solid rgba(255,77,109,0.4);">8</div>
+        </div>
+        <div class="timeline-content">
+          <h5>Vampire Attack / Fork</h5>
+          <p>Competitor forks your open-source code, adds token incentives, drains your liquidity by offering higher yields. SushiSwap forked Uniswap and drained $1B+ in one week. Open-source is a strength (trust, composability) and a weakness (anyone can copy) simultaneously. Sustainable moats must be non-copiable: network effects, brand, regulatory trust, and team quality.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s7-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">📣</div>
+      <div><h3>7.3 — Community & Go-To-Market in Crypto</h3><p>The distribution playbook that is different from every other industry</p></div>
+    </div>
+
+    <p>Crypto GTM is backwards from Web2. In Web2: build product → acquire users with paid ads → monetize. In crypto: <strong>build community → give community ownership → community builds product with you</strong>. The community is not the distribution channel. The community <em>is</em> the product.</p>
+
+    <h4>The Crypto GTM Stack</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🏆 Airdrop Design</div>
+        <div class="card-body">Retroactive airdrop to users who did real on-chain activity. Uniswap's $1,000 airdrop to 250,000 wallets (2020) remains the gold standard. Creates ownership culture — users become stakeholders. Key: target on-chain behavior, not just wallet creation.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎯 Points Systems</div>
+        <div class="card-body">Pre-token mechanism to reward early users without immediate token commitment. Blur, EigenLayer, Hyperliquid all used points to drive massive early adoption. Risk: users "farm and dump" at TGE if points only represent future token with no utility.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📰 Narrative Control</div>
+        <div class="card-body">Crypto markets are narrative-driven. "Ethereum killer," "the next DeFi summer," "RWA season." Timing your launch to align with a macro narrative (AI + crypto, RWA, ZK rollups) dramatically changes your distribution and fundraising outcomes.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🌐 KOL / Ecosystem Grants</div>
+        <div class="card-body">Key Opinion Leaders on CT (Crypto Twitter) and YouTube drive retail attention. Ecosystem grants from L1s (Solana Foundation, Base, Arbitrum DAO) fund your development while giving you distribution and legitimacy within their ecosystem.</div>
+      </div>
+    </div>
+
+    <h4>The Crypto Content Flywheel</h4>
+    <div class="code-block">
+<span class="comment">// Crypto community building = compounding distribution</span>
+<span class="label">Phase 1 — Stealth</span>:
+  Build in public (Twitter/X dev logs, GitHub activity)
+  Attract technical early community (anon builders respect builders)
+  No hype, all substance
+
+<span class="label">Phase 2 — Testnet / Beta</span>:
+  Invite-only. Create artificial scarcity.
+  "OG" designation — people who were early get status
+  Bugs are features: users feel invested in fixing the product
+
+<span class="label">Phase 3 — Points Launch</span>:
+  Reward activity with points → future token allocation
+  Creates Sybil problem (one person, many wallets) — design for this
+  Track meaningful on-chain behavior, not just clicks
+
+<span class="label">Phase 4 — TGE (Token Generation Event)</span>:
+  Airdrop to early users (they become missionaries)
+  CEX listing (Binance Launchpad, Coinbase) for retail distribution
+  Clear token utility narrative = sustained demand post-launch
+
+<span class="label">Phase 5 — DAO Transition</span>:
+  Hand governance to community progressively
+  Treasury diversification (convert some tokens to stablecoins)
+  Protocol revenue → sustainable operations without dilution
+    </div>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The Secret: Crypto Twitter is the Market</strong>
+        <p>No other industry has its market and media merged into a single platform. Crypto Twitter (now X) is simultaneously where developers, investors, founders, users, and media all coexist and interact in real time. A single post from Vitalik Buterin can move the market. A single exploit thread can destroy a protocol's reputation overnight. As a founder, your public voice on X is not marketing — it is a core product function. The most successful crypto founders (Do Kwon before the collapse, Hyperliquid's anonymous team, Andre Cronje) built massive communities through raw intellectual output, not PR agencies.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="s7-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">⚖️</div>
+      <div><h3>7.4 — Legal Structure & Fundraising</h3><p>How to structure your project to survive regulatory scrutiny and raise capital</p></div>
+    </div>
+
+    <h4>Legal Structure Options</h4>
+    <table class="compare-table">
+      <thead><tr><th>Structure</th><th>How It Works</th><th>Best For</th><th>Risk</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Cayman Islands Foundation</strong></td>
+          <td>Non-profit entity in a crypto-friendly jurisdiction. Holds IP, manages grants, governs protocol. No shareholders. Standard for Ethereum-based protocols.</td>
+          <td>Protocols that need legal wrapper but don't want US exposure</td>
+          <td>FATF compliance pressure, banking relationships hard to get</td>
+        </tr>
+        <tr>
+          <td><strong>Wyoming DAO LLC</strong></td>
+          <td>US-recognized DAO structure. Members (token holders) have limited liability. Novel legal form created 2021.</td>
+          <td>US-based, community-governed protocols comfortable with US law</td>
+          <td>Unclear tax treatment, still being tested in courts</td>
+        </tr>
+        <tr>
+          <td><strong>BVI / Marshall Islands</strong></td>
+          <td>Offshore holding structure for token company. Low tax, regulatory flexibility. Common for exchange operators.</td>
+          <td>Exchange-type businesses, products with high token float</td>
+          <td>Increasingly under FATF/FSB pressure. FTX and Binance both used this — look where it ended.</td>
+        </tr>
+        <tr>
+          <td><strong>US Inc. + Protocol Foundation</strong></td>
+          <td>US C-Corp for engineering/employment + offshore foundation for token governance. Bifurcated structure.</td>
+          <td>Projects that want institutional US investment + global token distribution</td>
+          <td>Complex, expensive ($200k+ legal), requires careful parameter setting to avoid agency issues</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>The Fundraising Landscape</h4>
+    <div class="code-block">
+<span class="comment">// Crypto fundraising stages (2024 landscape)</span>
+<span class="label">Pre-seed / Friends & Family</span>: $500K–$2M
+  → SAFTs (Simple Agreement for Future Tokens) or equity
+  → Angels: naval.ravikant-type operators with crypto context
+  → Typically pre-product, pre-whitepaper
+
+<span class="label">Seed Round</span>: $2M–$15M
+  → Tier 2 VCs: Delphi Digital, Multicoin, Spartan, Hack VC
+  → Valuation: $30M–$150M FDV
+  → Equity + token warrant, or SAFT only
+
+<span class="label">Series A / Strategic</span>: $15M–$100M+
+  → Tier 1 VCs: a16z Crypto, Paradigm, Sequoia, Coinbase Ventures
+  → Strategic exchanges: Binance Labs, OKX Ventures
+  → These investors bring distribution, not just capital
+
+<span class="label">Ecosystem Grants</span>: Non-dilutive
+  → Ethereum Foundation, Solana Foundation, Arbitrum DAO
+  → $50K–$5M for building within the ecosystem
+  → No token or equity given up — best capital if you qualify
+
+<span class="label">Protocol Revenue / Bootstrapped</span>: The new meta
+  → Launch with real usage, earn fees from day one
+  → Never dilute. Hyperliquid raised zero VC capital
+  → Gave 31% of supply to community airdrop, 0% to VCs
+  → $700M+ airdrop value. Founders kept 70%. Aligned community.
+    </div>
+
+    <div class="callout insight">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>The Hyperliquid Playbook (2024)</strong>
+        <p>Hyperliquid (decentralized perp exchange) took zero VC money. Bootstrapped to $1B+ in daily volume via an aggressive "points" campaign. At launch, distributed 31% of HYPE supply ($700M value) to early users. Community became missionaries. Token immediately had price support from the most aligned holders possible. This is the counter-narrative to the "VC + Binance listing" playbook — and it worked better. Study this launch carefully.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="checkpoint-title">✅ Module 7 Checkpoint</div>
+      <ul>
+        <li>Under the Howey Test, when is a crypto token a security? Give an example that passes and one that fails each prong.</li>
+        <li>Design a token allocation for a DeFi protocol that minimizes VC cliff dump risk.</li>
+        <li>What is a vampire attack? How did SushiSwap execute one on Uniswap, and what does it tell you about crypto moats?</li>
+        <li>What is the difference between a Cayman Foundation structure and a Wyoming DAO LLC?</li>
+        <li>Compare the Hyperliquid fundraising model to a standard VC-backed launch. What are the tradeoffs?</li>
+        <li>Walk through the 5 phases of the Crypto GTM flywheel and give one example of a project that executed each phase well.</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m6')">← Module 6</button>
+      <span style="color:var(--muted);font-size:13px">Module 7 of 7</span>
+      <button class="btn primary" onclick="showPage('page-founder')" style="background:linear-gradient(135deg,#f7931a,#ff4d6d);border-color:transparent;">⚡ Enter Founder Mode →</button>
+    </div>
+  </div>
+</div><!-- end page-m7 -->
+
+
+<!-- ════════════════════════
+     FOUNDER MODE
+════════════════════════ -->
+<div class="page" id="page-founder">
+  <div class="hero" style="background:linear-gradient(135deg,rgba(247,147,26,0.15),rgba(255,77,109,0.1));">
+    <div class="hero-tag" style="background:rgba(247,147,26,0.15);border-color:rgba(247,147,26,0.4);">⚡ Founder Mode · Launch Playbook</div>
+    <h2>From Zero to<br>Protocol Launch</h2>
+    <p>This is the operational layer. Not theory — a step-by-step playbook for founding, designing, building, and launching a crypto project. Treat every section as a checklist you must complete before moving to the next phase.</p>
+    <div class="hero-meta">
+      <div class="hero-stat"><span class="val">6</span><span class="lbl">Launch Phases</span></div>
+      <div class="hero-stat"><span class="val">50+</span><span class="lbl">Action Items</span></div>
+      <div class="hero-stat"><span class="val">Mode</span><span class="lbl">Operator-Level</span></div>
+    </div>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="section" id="sf-1">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">🔍</div>
+      <div><h3>Phase 1 — Ideation & Validation</h3><p>Before writing a line of code or designing a token</p></div>
+    </div>
+
+    <div class="callout critical">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-body">
+        <strong>The #1 Founder Mistake</strong>
+        <p>Building a product and then asking "how do we add a token?" The token must be integral to the protocol's function from day zero — not a fundraising mechanism stapled on afterward. If you cannot explain in one sentence why the token is <em>required</em> for the protocol to work, you don't need a token yet.</p>
+      </div>
+    </div>
+
+    <h4>The 5 Questions You Must Answer Before Building</h4>
+    <div class="code-block">
+<span class="label">Q1: What specific problem are you solving?</span>
+  NOT: "DeFi is broken" or "crypto needs better UX"
+  YES: "Perp traders on Ethereum pay $15 in gas per trade,
+       making sub-$1000 positions uneconomical. We reduce
+       this to $0.01 via an appchain with a shared sequencer."
+
+<span class="label">Q2: Why does this require a blockchain?</span>
+  Checkboxes: permissionless? censorship-resistant?
+              trustless settlement? user-owned data?
+  If all "no" → build a web app, not a protocol.
+
+<span class="label">Q3: Who are the first 100 users and what do they do today?</span>
+  Name them. Find them. Talk to them.
+  "DeFi power users on Arbitrum who trade >$50K/month"
+  is a real answer. "Web3 users" is not.
+
+<span class="label">Q4: What is the wedge strategy?</span>
+  How do you get from 0 → 100 users without marketing?
+  Uniswap: built for Ethereum developers, who all used it
+  Blur: gave airdrop to NFT traders who already had habits
+
+<span class="label">Q5: Who will try to kill you?</span>
+  Existing protocols (vampire attack risk)?
+  Regulators (your jurisdiction and target users)?
+  L1 chains (if you build on L1 that can fork and replicate you)?
+    </div>
+
+    <h4>Validating Demand Without Building</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📊 On-Chain Research</div>
+        <div class="card-body">Use Dune Analytics, Nansen, Flipside. Quantify the problem: how many wallets, what volume, what behavior you're targeting. If you can't find on-chain evidence of the problem, it may not be big enough.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🐦 CT (Crypto Twitter) Validation</div>
+        <div class="card-body">Post the problem, not the solution. "Does anyone else find that [X] on [chain] is broken?" Real engagement = market signal. Crickets = the problem is either solved or not felt.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏗️ Protocol Teardowns</div>
+        <div class="card-body">Deeply analyze the #1–3 protocols in your category. Their Discord complaints, governance forum debates, and audit reports are a roadmap of what users wish existed. Build that.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🤝 Grants as Validation</div>
+        <div class="card-body">Apply for a Uniswap Foundation, Arbitrum DAO, or Ethereum Foundation grant. If the application gets rejected, their feedback is free market research. If it gets approved, you have non-dilutive capital and ecosystem signal.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="section" id="sf-2">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">📐</div>
+      <div><h3>Phase 2 — Token & Protocol Design</h3><p>The architecture decisions that are hardest to change later</p></div>
+    </div>
+
+    <h4>The Token Design Checklist</h4>
+    <div class="concept-box">
+      <div class="concept-label">Before Writing Any Code</div>
+      <div class="concept-title">Design your token economy on paper first. Every mechanism has second-order effects.</div>
+      <p>Work through each question below. If you cannot answer it clearly, you are not ready to deploy.</p>
+    </div>
+
+    <div class="code-block">
+<span class="label">SUPPLY DESIGN</span>
+  □ Total supply cap? (Or unlimited? If unlimited, why?)
+  □ Initial circulating supply at launch? (<span class="value">suggest: 10–25% of total</span>)
+  □ Emission schedule — when do new tokens enter circulation?
+  □ Any burn mechanism? What triggers burns?
+  □ Is there a hard cap on inflation per year?
+
+<span class="label">DISTRIBUTION DESIGN</span>
+  □ Team allocation? (<span class="value">suggest: ≤20%, 4yr vest, 1yr cliff</span>)
+  □ Investor allocation? (<span class="value">suggest: ≤20%, 3yr vest, 1yr cliff</span>)
+  □ Community/ecosystem? (<span class="value">suggest: ≥40% combined</span>)
+  □ Airdrop criteria — what on-chain behavior do you reward?
+  □ Sybil resistance strategy for airdrop?
+
+<span class="label">VALUE ACCRUAL</span>
+  □ What creates buy pressure for the token?
+  □ What creates hold pressure (why not sell immediately)?
+  □ What real fee revenue does the protocol generate?
+  □ How does fee revenue flow to token holders?
+  □ What is the token velocity? How is it minimized?
+
+<span class="label">GOVERNANCE DESIGN</span>
+  □ What can governance actually change? (be specific)
+  □ Minimum quorum and approval thresholds?
+  □ Timelock on governance execution? (<span class="value">suggest: 48hr minimum</span>)
+  □ Emergency multisig for critical exploits?
+  □ Progressive decentralization plan?
+    </div>
+
+    <h4>Smart Contract Architecture Decisions</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🔧 Upgradeable vs Immutable</div>
+        <div class="card-body">Upgradeable proxy contracts let you fix bugs but introduce admin key risk. Immutable is maximally trustless but permanently locks in bugs. Default: use upgradeable with timelock + DAO control, plan for immutability at maturity.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔒 Multisig Setup</div>
+        <div class="card-body">Admin keys should be a Gnosis Safe (multisig). Minimum 3-of-5 for early stage, 5-of-9 at scale. Signers should be geographically and institutionally distributed. Publish signer identities.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔮 Oracle Choice</div>
+        <div class="card-body">If your protocol uses price feeds, Chainlink is the default safe choice (most liquid, most audited, most battle-tested). For novel price feeds, consider Pyth (Solana-native) or TWAP-based on-chain price from Uniswap V3.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛡️ Audit Strategy</div>
+        <div class="card-body">Minimum: one audit from a reputable firm (Trail of Bits, OpenZeppelin, Spearbit, Certik) before mainnet. Budget $30K–$200K depending on code complexity. Add a public bug bounty ($10K–$1M based on TVL). Immunefi is the standard platform.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="section" id="sf-3">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(247,147,26,0.12);">🏗️</div>
+      <div><h3>Phase 3 — Build & Testnet</h3><p>The engineering and community phase before mainnet</p></div>
+    </div>
+
+    <h4>Your Technical Stack Decision Tree</h4>
+    <div class="code-block">
+<span class="label">EVM (Solidity/Vyper)</span>:
+  Chains: Ethereum, Arbitrum, Base, Optimism, Polygon, BNB
+  Tooling: Hardhat / Foundry, OpenZeppelin, The Graph
+  Talent pool: largest in crypto (~80% of smart contract devs)
+  When to use: DeFi primitives, most applications, any product
+              requiring maximum EVM composability
+
+<span class="label">Solana (Rust / Anchor)</span>:
+  Tooling: Anchor framework, Metaplex (NFTs), Jupiter (aggregator)
+  Talent pool: growing, strong US dev community
+  When to use: high-frequency applications (perps, gaming, payments)
+              consumer apps needing low-cost UX
+
+<span class="label">Cosmos SDK (Go)</span>:
+  Chains: build your own via SDK
+  Tooling: CosmWasm (smart contracts), IBC for cross-chain
+  When to use: appchain strategy, need custom block logic,
+              own gas token, validator set control
+
+<span class="label">Starknet / zkSync (Cairo / Zinc)</span>:
+  Tooling: Starknet Foundry, Cairo language (new syntax)
+  When to use: computationally intensive apps needing ZK proofs,
+              privacy-preserving applications, gaming
+    </div>
+
+    <h4>Build-in-Public Strategy</h4>
+    <p>The most underrated competitive advantage in crypto is building in public. Your competitors' developers can see what you're building — but so can your future users, investors, and community. The community you build during development is more valuable than any product feature.</p>
+
+    <div class="code-block">
+<span class="comment">// Build-in-public content calendar</span>
+<span class="label">Daily</span>: Share one technical insight or problem you're solving
+<span class="label">Weekly</span>: Testnet stats, user feedback, architecture decision log
+<span class="label">Bi-weekly</span>: Deeper technical threads (how your AMM differs,
+             why you chose this oracle setup, your audit findings)
+<span class="label">Monthly</span>: Public roadmap update, community call
+
+<span class="comment">// Channels: X (primary), Telegram/Discord (community),</span>
+<span class="comment">// Mirror.xyz (long-form, credibility, on-chain record)</span>
+    </div>
+
+    <h4>Testnet Program Design</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">🎖️ OG Community</div>
+        <div class="card-body">First 500–1000 testnet users get special status. They will be your most vocal advocates at launch. Give them a role in Discord, early access to features, and a higher points multiplier. Community members who feel ownership act like co-founders.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🐛 Bug Bounty</div>
+        <div class="card-body">Run a private bug bounty with your OG community before the public audit. Offer testnet points + future token allocation for legitimate bug reports. You'll find real issues that a formal audit might miss because users test edge cases.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">📈 Testnet Metrics</div>
+        <div class="card-body">Track wallet activations, transaction counts, retention rate (did they come back?), and session depth. These numbers are your narrative for fundraising: "250K testnet wallets, 40% 7-day retention" is a compelling data story.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎯 Points Design</div>
+        <div class="card-body">Assign points to actions that reflect real protocol value — not just wallet creation. Reward trading volume, liquidity provision, referrals, and protocol exploration. Weight points for quality of activity, not just quantity.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 4 -->
+  <div class="section" id="sf-4">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(108,99,255,0.12);">🚀</div>
+      <div><h3>Phase 4 — Token Launch (TGE)</h3><p>The highest-stakes moment in any crypto project's life</p></div>
+    </div>
+
+    <p>Token Generation Event (TGE) is when your token becomes tradeable. Every decision in the 6 months leading up to this converges here. A botched TGE destroys community trust instantly and permanently. A great TGE creates narrative momentum that can compound for years.</p>
+
+    <h4>TGE Checklist — 90 Days Before</h4>
+    <div class="code-block">
+<span class="comment">// T-90 days: Pre-TGE preparation</span>
+
+<span class="label">Legal</span>:
+  □ Token counsel reviewed distribution plan
+  □ Non-US persons confirmed for any direct token sale
+  □ Foundation structure in place
+  □ All team + investor SAFTs / token warrants documented
+
+<span class="label">Technical</span>:
+  □ All contracts audited (final audit report published)
+  □ Token contract deployed and verified on Etherscan/explorer
+  □ Vesting contracts live and immutable (or under timelock)
+  □ Multisig keys distributed and tested
+  □ Bug bounty program live
+
+<span class="label">Liquidity</span>:
+  □ Market maker agreements signed
+  □ DEX liquidity pool seeded (Protocol-Owned Liquidity)
+  □ CEX listing confirmed (if applicable) — Coinbase, Binance, OKX
+  □ Price impact analysis: what size sells create what % drop?
+
+<span class="label">Community</span>:
+  □ Airdrop criteria published 2+ weeks before snapshot date
+  □ Claim portal tested and audited
+  □ Airdrop allocations generated and merkle tree published
+  □ FAQs for common questions pre-written
+  □ Discord / Telegram mods briefed and scripts ready
+    </div>
+
+    <h4>TGE Day Operations</h4>
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>The First 4 Hours Are Everything</strong>
+        <p>On TGE day, your protocol will receive more traffic, more attacks, and more scrutiny than at any other moment. Have: a war room with all core team, a real-time dashboard of token price + on-chain metrics, a communication pipeline to your market maker, a pre-written incident response plan for exploits, and a moderator team ready to handle FUD. Never go silent. Every minute without communication is filled with speculation.</p>
+      </div>
+    </div>
+
+    <h4>Post-TGE Price Management (Honestly)</h4>
+    <div class="code-block">
+<span class="comment">// What you can and cannot do post-TGE</span>
+
+<span class="label">Legitimate</span>:
+  → Communicate protocol progress and milestones
+  → Execute token buybacks via protocol treasury (if designed in)
+  → Deploy ecosystem grants to drive genuine usage
+  → Partnership announcements with real utility
+  → Technical upgrades that increase real value
+
+<span class="label">Manipulation (illegal/unethical)</span>:
+  → Coordinating with market makers to "support the price"
+  → KOL payments without disclosure
+  → Fake volume via wash trading
+  → Withholding negative information during selling
+
+<span class="comment">// The honest reality:</span>
+<span class="comment">// Price is a lagging indicator of real utility adoption.</span>
+<span class="comment">// The best price support is more users using the protocol.</span>
+<span class="comment">// Focus on TVL, DAUs, fee revenue — price follows.</span>
+    </div>
+  </div>
+
+  <!-- Phase 5 -->
+  <div class="section" id="sf-5">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.1);">⚖️</div>
+      <div><h3>Phase 5 — DAO & Progressive Decentralization</h3><p>How to hand control to your community without losing the protocol</p></div>
+    </div>
+
+    <p><strong>Progressive decentralization</strong> is a framework (first articulated by a16z's Jesse Walden) for transitioning from a centralized startup to a decentralized protocol in stages — rather than all at once. Premature decentralization kills protocols. Too late, and you lose community trust.</p>
+
+    <h4>The Three-Stage Model</h4>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(247,147,26,0.2);border:1px solid rgba(247,147,26,0.4);">I</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Stage 1 — Product-Market Fit (Centralized)</h5>
+          <p>Core team controls protocol. Move fast. Fix bugs instantly. Admin keys held by founders. Token exists but governance is ceremonial or narrow-scoped. No one should decentralize a product before knowing what the product is.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(108,99,255,0.2);border:1px solid rgba(108,99,255,0.4);">II</div>
+          <div class="timeline-connector"></div>
+        </div>
+        <div class="timeline-content">
+          <h5>Stage 2 — Community Participation (Hybrid)</h5>
+          <p>Community governs specific parameters (fee tiers, supported assets, grants). Core team retains emergency powers via multisig. Treasury begins executing community-approved grants. Governance forums develop organic voice.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-line">
+          <div class="timeline-dot" style="background:rgba(0,212,170,0.2);border:1px solid rgba(0,212,170,0.4);">III</div>
+        </div>
+        <div class="timeline-content">
+          <h5>Stage 3 — Full Protocol Ownership (Decentralized)</h5>
+          <p>Core team renounces admin keys (or transfers to DAO timelock). All significant changes require governance. Multiple independent teams building on the protocol. The project "belongs to the internet" — no one entity controls it. This is where censorship-resistance becomes real.</p>
+        </div>
+      </div>
+    </div>
+
+    <h4>DAO Operations in Practice</h4>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📋 Governance Forum</div>
+        <div class="card-body">Discourse-based forum (see Uniswap, Compound, Aave governance). Temperature check → Snapshot vote → On-chain execution. Each stage filters proposals. Forum culture determines protocol culture.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">💰 Treasury Management</div>
+        <div class="card-body">Diversify treasury early — convert 20–30% to stablecoins at launch to fund 3+ years of operations regardless of token price. Never depend on token price for operations funding. Protocols that did this survived the 2022 bear. Most that didn't, died.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏛️ Delegates</div>
+        <div class="card-body">Most token holders don't vote. Delegate systems let active participants accumulate voting power from passive holders. A healthy DAO has 10–20 active delegates representing different stakeholder interests — like a parliamentary system.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔐 Security Council</div>
+        <div class="card-body">Even fully decentralized protocols maintain a security council — a small multisig with power to pause the protocol or revert critical exploits without waiting for a 7-day governance cycle. Emergency response cannot wait for DAO votes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 6 -->
+  <div class="section" id="sf-6">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(255,77,109,0.1);">📏</div>
+      <div><h3>Phase 6 — Evaluating Any Crypto Project</h3><p>The same framework works for founders, investors, and builders choosing where to work</p></div>
+    </div>
+
+    <p>You now have the full toolkit. Here is a master checklist for evaluating any crypto project — whether you're considering investing, building on it, or benchmarking your own project against it.</p>
+
+    <div class="code-block">
+<span class="comment">// The Founder's Due Diligence Framework</span>
+
+<span class="label">1. REAL UTILITY</span>
+  □ Can I describe the product in one sentence to a non-crypto person?
+  □ Is there measurable on-chain activity (not just TVL)?
+  □ Is there retention? Do users come back?
+  □ What would users do if this protocol disappeared tomorrow?
+
+<span class="label">2. TOKENOMICS HEALTH</span>
+  □ What % of supply is unlocked / circulating?
+  □ When are the next major unlock events?
+  □ Is yield funded by real revenue or emissions?
+  □ Who are the largest wallets? (Nansen / Etherscan)
+  □ Is token velocity high or low?
+
+<span class="label">3. TEAM & TRUST</span>
+  □ Are founders doxxed or anon? (Anon ≠ bad, doxxed ≠ good)
+  □ Track record in previous projects?
+  □ Do they respond to governance criticism?
+  □ Are admin keys controlled by a transparent multisig?
+
+<span class="label">4. SECURITY</span>
+  □ How many audits? By which firms?
+  □ Is there an active bug bounty? What's the max payout?
+  □ Has the protocol been exploited? How did they respond?
+  □ How old is the code? (Older + unexploited = more trusted)
+
+<span class="label">5. DECENTRALIZATION</span>
+  □ Can the front-end be censored while contracts remain live?
+  □ How many active governance participants?
+  □ Is there a timelock on admin actions?
+  □ Has the team ever made an unilateral decision post-DAO?
+
+<span class="label">6. COMPETITIVE MOAT</span>
+  □ What is genuinely hard to copy?
+  □ Network effects: does more usage make the protocol better?
+  □ What would it take for a vampire attack to succeed?
+  □ Is the team building features faster than competitors can clone?
+    </div>
+
+    <div class="callout founder">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body">
+        <strong>The One-Sentence Founder Thesis</strong>
+        <p>The most successful crypto founders I've studied share one trait: they can articulate not just what they're building, but <em>why this specific moment in crypto's maturation requires this specific product to exist now</em>. Uniswap in 2018: "Ethereum has thousands of ERC-20 tokens and no trustless way to swap between them." Hyperliquid in 2023: "Perp DEX users want CEX-speed UX without CEX custody risk and FTX proved that custody risk is real." Your thesis should make the product feel inevitable in retrospect. That's when you know you've found the right idea.</p>
+      </div>
+    </div>
+
+    <div class="checkpoint" style="background:linear-gradient(135deg,rgba(247,147,26,0.1),rgba(255,77,109,0.07));border-color:rgba(247,147,26,0.3);">
+      <div class="checkpoint-title" style="color:var(--accent3);">⚡ Founder Mode Final Challenge</div>
+      <ul>
+        <li>Write a one-paragraph protocol thesis for your crypto project idea. Include: the problem, the target user, why blockchain is required, and why now.</li>
+        <li>Design the full tokenomics for your project: supply, distribution, value accrual mechanism, and vesting schedule.</li>
+        <li>Identify the three biggest risks your project faces (technical, economic, regulatory) and write a mitigation plan for each.</li>
+        <li>Map out your first 100 users: who are they specifically, where are they today, and what is the exact mechanism to get them using your protocol?</li>
+        <li>Choose your chain and justify it against all three legs of the Trilemma plus your GTM requirements.</li>
+        <li>Write the one-sentence thesis that makes your project feel inevitable in retrospect.</li>
+      </ul>
+    </div>
+
+    <div class="page-nav">
+      <button class="btn" onclick="showPage('page-m7')">← Module 7</button>
+      <span style="color:var(--muted);font-size:13px">Founder Mode Complete</span>
+      <button class="btn" onclick="showPage('page-m1')" style="border-color:var(--accent3);color:var(--accent3);">↩ Back to Start</button>
+    </div>
+  </div>
+</div><!-- end page-founder -->
+
+</main>
+
+<style>
+  /* ── Founder Mode sidebar entry ── */
+  .nav-founder-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    cursor: pointer;
+    background: linear-gradient(90deg, rgba(247,147,26,0.08), rgba(255,77,109,0.06));
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+    transition: background 0.15s;
+  }
+  .nav-founder-header:hover { background: linear-gradient(90deg, rgba(247,147,26,0.14), rgba(255,77,109,0.1)); }
+  .nav-founder-header.active { background: linear-gradient(90deg, rgba(247,147,26,0.18), rgba(255,77,109,0.12)); }
+  .module-num.founder-num {
+    background: linear-gradient(135deg, #f7931a, #ff4d6d);
+    color: #fff;
+    border: none;
+    font-size: 13px;
+  }
+</style>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('main').scrollTop = 0;
+
+    document.querySelectorAll('.nav-module-header, .nav-founder-header').forEach(h => h.classList.remove('active'));
+
+    if (id === 'page-founder') {
+      const fh = document.getElementById('nav-founder');
+      if (fh) fh.classList.add('active');
+      document.querySelectorAll('.nav-sections').forEach(s => s.classList.remove('open'));
+      const fs = document.getElementById('mf');
+      if (fs) fs.classList.add('open');
+    } else {
+      const moduleNum = id.replace('page-m', '');
+      const headers = document.querySelectorAll('.nav-module-header');
+      if (headers[moduleNum - 1]) headers[moduleNum - 1].classList.add('active');
+      document.querySelectorAll('.nav-sections').forEach(s => s.classList.remove('open'));
+      const sec = document.getElementById('m' + moduleNum);
+      if (sec) sec.classList.add('open');
+    }
+  }
+
+  function toggleModule(header, id) {
+    document.querySelectorAll('.nav-sections').forEach(s => s.classList.remove('open'));
+    document.querySelectorAll('.nav-module-header, .nav-founder-header').forEach(h => h.classList.remove('active'));
+    document.getElementById(id).classList.add('open');
+    header.classList.add('active');
+  }
+
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-section').forEach(s => s.classList.remove('active'));
+    if (event && event.target) event.target.classList.add('active');
+  }
+
+  const sections = document.querySelectorAll('.section[id]');
+  const navSections = document.querySelectorAll('.nav-section');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navSections.forEach(n => {
+          n.classList.remove('active');
+          if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(id)) {
+            n.classList.add('active');
+          }
+        });
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
